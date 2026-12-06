@@ -143,7 +143,7 @@ export function SignIn({
       <ReauthenticationNotice />
       <CardHeader>
         <CardTitle className='text-xl font-semibold'>
-          Sign in to Sitebook
+          Sign in to Shinning
         </CardTitle>
         <CardDescription>
           Use your password, an emailed code or link, or a saved passkey.

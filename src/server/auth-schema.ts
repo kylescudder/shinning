@@ -10,7 +10,7 @@ import {
 } from 'drizzle-orm/pg-core'
 
 // Separate, additive tables: auth changes never require removing auth data
-// or restoring an older copy of anonymous sitebook.
+// or restoring an older copy of anonymous shinning.
 export const authUser = pgTable('auth_user', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),

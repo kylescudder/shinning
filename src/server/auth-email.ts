@@ -73,12 +73,12 @@ async function deliver(
       signal: AbortSignal.timeout(8000),
       headers: { 'api-key': config.apiKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        sender: { email: config.from, name: 'Sitebook' },
+        sender: { email: config.from, name: 'Shinning' },
         to: [{ email }],
         subject: message.subject,
         textContent: message.text,
         htmlContent: message.html,
-        tags: ['sitebook-auth']
+        tags: ['shinning-auth']
       })
     })
     if (!response.ok) throw new Error('Provider rejected sign-in email')
@@ -93,7 +93,7 @@ async function deliver(
 // Branded, table-based layout: email clients ignore most modern CSS, and many
 // (Gmail included) do not render SVG, so the logo is a PNG served by the app.
 const brand = {
-  name: 'Sitebook',
+  name: 'Shinning',
   purple: '#284ca8',
   ink: '#253c69',
   muted: '#6b7280',
@@ -163,14 +163,14 @@ export function renderCodeEmail(origin: string, otp: string) {
   // Only validated generated six-digit codes are interpolated into the template.
   if (!/^\d{6}$/.test(otp)) throw new Error('Invalid sign-in code format')
   return {
-    subject: `${otp} is your Sitebook sign-in code`,
+    subject: `${otp} is your Shinning sign-in code`,
     text: `Your ${brand.name} sign-in code is ${otp}.\n\nIt expires in 10 minutes and can be used once. If you did not request this code, ignore this email.\n\n${origin}`,
     html: layout({
       origin,
       preheader: `Your sign-in code is ${otp}. It expires in 10 minutes.`,
       heading: 'Your sign-in code',
       body:
-        paragraph('Enter this code to sign in to your Sitebook directory.') +
+        paragraph('Enter this code to sign in to your Shinning directory.') +
         `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px"><tr><td align="center" bgcolor="#f5f3ff" style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:20px 2px 20px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:34px;font-weight:700;letter-spacing:10px;color:${brand.purple}">${otp}</td></tr></table>` +
         paragraph('It expires in 10 minutes and can be used once.') +
         paragraph(
@@ -203,17 +203,17 @@ const linkCopy: Record<
   }
 > = {
   'magic-link': {
-    subject: 'Your Sitebook sign-in link',
-    heading: 'Sign in to Sitebook',
-    intro: 'Tap the button below to sign in to your Sitebook directory.',
+    subject: 'Your Shinning sign-in link',
+    heading: 'Sign in to Shinning',
+    intro: 'Tap the button below to sign in to your Shinning directory.',
     action: 'Sign in',
     expiry: 'This link expires in 10 minutes and can be used once.'
   },
   'reset-password': {
-    subject: 'Set your Sitebook password',
+    subject: 'Set your Shinning password',
     heading: 'Set your password',
     intro:
-      'Tap the button below to choose a new password for your Sitebook account.',
+      'Tap the button below to choose a new password for your Shinning account.',
     action: 'Set password',
     expiry: 'This link expires in 30 minutes and can be used once.'
   }

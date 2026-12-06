@@ -43,7 +43,7 @@
     "vite": "^8.3.5",
     "happy-dom": "^21.0.4"
   },
-  "name": "sitebook",
+  "name": "shinning",
   "version": "0.1.0",
   "private": true,
   "type": "module",

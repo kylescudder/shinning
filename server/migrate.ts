@@ -19,7 +19,7 @@ try {
     migrationsSchema: 'drizzle',
     migrationsTable: '__drizzle_migrations'
   })
-  console.log('Sitebook schema is ready')
+  console.log('Shinning schema is ready')
 } finally {
   await sql.end()
 }

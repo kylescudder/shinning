@@ -138,7 +138,7 @@ export function Directory() {
       )
       const a = document.createElement('a')
       a.href = url
-      a.download = 'sitebook-inventory.json'
+      a.download = 'shinning-inventory.json'
       a.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (error) {
@@ -149,7 +149,7 @@ export function Directory() {
     <div className='app-shell'>
       <aside className='sidebar'>
         <a className='brand' href='/'>
-          <span className='brand-icon'>S</span>Sitebook
+          <span className='brand-icon'>S</span>Shinning
         </a>
         <p className='sidebar-caption'>Your corner of the web</p>
         <nav aria-label='Directory views'>

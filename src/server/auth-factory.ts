@@ -41,7 +41,7 @@ export type AuthSettings = {
   dailyEmailLimit: number
 }
 
-type SitebookAuth = {
+type ShinningAuth = {
   handler: (request: Request) => Promise<Response>
   api: {
     getSession: (input: { headers: Headers }) => Promise<{
@@ -50,7 +50,7 @@ type SitebookAuth = {
   }
 }
 
-export function createSitebookAuth(
+export function createShinningAuth(
   database: typeof db,
   settings: AuthSettings,
   sendOTP: (email: string, otp: string) => Promise<void>,
@@ -63,14 +63,14 @@ export function createSitebookAuth(
       message: 'The sign-in email could not be sent. Please try again later.'
     })
   }
-): SitebookAuth {
+): ShinningAuth {
   const origin = new URL(settings.baseURL).origin
   const publicPasskeyPaths = new Set([
     '/passkey/generate-authenticate-options',
     '/passkey/verify-authentication'
   ])
   const instance = betterAuth({
-    appName: 'Sitebook',
+    appName: 'Shinning',
     baseURL: origin,
     basePath: '/api/auth',
     secret: settings.secret,
@@ -116,7 +116,7 @@ export function createSitebookAuth(
       }
     },
     advanced: {
-      cookiePrefix: 'sitebook-auth',
+      cookiePrefix: 'shinning-auth',
       useSecureCookies: origin.startsWith('https://'),
       crossSubDomainCookies: { enabled: false },
       defaultCookieAttributes: { httpOnly: true, sameSite: 'lax', path: '/' },
@@ -296,7 +296,7 @@ export function createSitebookAuth(
         storeOTP: {
           hash: async (otp) =>
             createHmac('sha256', settings.secret)
-              .update('sitebook-email-otp:' + otp)
+              .update('shinning-email-otp:' + otp)
               .digest('hex')
         },
         async sendVerificationOTP({ email, otp, type }) {
@@ -323,7 +323,7 @@ export function createSitebookAuth(
       }),
       passkey({
         rpID: new URL(origin).hostname,
-        rpName: 'Sitebook',
+        rpName: 'Shinning',
         origin,
         registration: { requireSession: true },
         authenticatorSelection: {

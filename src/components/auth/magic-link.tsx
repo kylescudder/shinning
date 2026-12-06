@@ -101,7 +101,7 @@ export function MagicLink({
     <Card className={cn('w-full max-w-sm', className)}>
       <ReauthenticationNotice />
       <CardHeader>
-        <CardTitle className='text-xl'>Sign in to Sitebook</CardTitle>
+        <CardTitle className='text-xl'>Sign in to Shinning</CardTitle>
         <CardDescription>
           Enter your approved email and we’ll send you a sign-in link. On a
           phone, open it in the same browser you’re using now.

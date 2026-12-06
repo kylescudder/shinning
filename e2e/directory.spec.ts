@@ -63,7 +63,7 @@ test('import starter projects, search hostnames, filter and download inventory',
   const event = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download inventory' }).click()
   const download = await event
-  expect(download.suggestedFilename()).toBe('sitebook-inventory.json')
+  expect(download.suggestedFilename()).toBe('shinning-inventory.json')
   const stream = await download.createReadStream(),
     chunks: Buffer[] = []
   for await (const chunk of stream!) chunks.push(Buffer.from(chunk))
@@ -94,7 +94,7 @@ test('create, validate, edit and delete a project with persisted domains and hel
   await editor.getByLabel('Project name', { exact: true }).fill(name)
   await editor
     .getByLabel('GitHub repository URL')
-    .fill('https://github.com/example/sitebook-test')
+    .fill('https://github.com/example/shinning-test')
   await editor
     .getByLabel('Cloudflare tunnel URL')
     .fill('https://dash.cloudflare.com/test-account/tunnels/test-tunnel')
@@ -187,13 +187,13 @@ test('profile updates persist and password and passkey controls are available', 
   ).toBeVisible()
   const displayName = page.getByLabel('Display name', { exact: true })
   await expect(displayName).toBeVisible()
-  await displayName.fill(`Sitebook ${info.project.name} tester`)
+  await displayName.fill(`Shinning ${info.project.name} tester`)
   await page.getByRole('button', { name: 'Save changes', exact: true }).click()
   await expect(
     page.getByText('Profile updated successfully', { exact: false })
   ).toBeVisible()
   await page.reload()
-  await expect(displayName).toHaveValue(`Sitebook ${info.project.name} tester`)
+  await expect(displayName).toHaveValue(`Shinning ${info.project.name} tester`)
   await expect(
     page.getByRole('button', { name: 'Sign out', exact: true })
   ).toBeVisible()

@@ -14,7 +14,7 @@ export function ProfilePage() {
     <div className='min-h-screen bg-slate-100 px-4 py-8 text-slate-900 sm:px-8'>
       <main className='mx-auto w-full max-w-3xl'>
         <Link to='/' className='text-slate-600 underline underline-offset-4'>
-          Back to Sitebook
+          Back to Shinning
         </Link>
         <h1 className='mt-6 mb-8 text-3xl font-bold'>Your profile</h1>
         <BetterAuthUIProvider redirectTo='/profile'>

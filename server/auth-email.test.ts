@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test'
 import { renderCodeEmail, renderLinkEmail } from '../src/server/auth-email'
 
-const origin = 'https://sitebook.auth.test'
+const origin = 'https://shinning.auth.test'
 
 test('auth emails are branded, escape links and only link to this site', () => {
   const code = renderCodeEmail(origin, '123456')
-  expect(code.subject).toBe('123456 is your Sitebook sign-in code')
+  expect(code.subject).toBe('123456 is your Shinning sign-in code')
   expect(code.html).toContain(`src="${origin}/email-logo.png"`)
-  expect(code.html).toContain('Sitebook')
+  expect(code.html).toContain('Shinning')
   expect(code.html).toContain('>123456<')
   expect(code.text).toContain('123456')
   expect(() => renderCodeEmail(origin, '12345<')).toThrow()
@@ -24,7 +24,7 @@ test('auth emails are branded, escape links and only link to this site', () => {
     'reset-password',
     `${origin}/api/auth/reset-password/t`
   )
-  expect(reset.subject).toBe('Set your Sitebook password')
+  expect(reset.subject).toBe('Set your Shinning password')
   expect(reset.html).toContain('30 minutes')
 
   expect(() =>

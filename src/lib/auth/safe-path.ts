@@ -12,7 +12,7 @@ const hasUnsafeCharacters = (value: string) =>
 // same-site paths so a crafted link cannot send someone off-site after sign-in.
 // Resolve against a placeholder origin instead of prefix-checking the string:
 // URL parsing strips tabs/newlines, so `/\t/evil.example` is not a safe path.
-const placeholder = 'https://sitebook.invalid'
+const placeholder = 'https://shinning.invalid'
 export function safeAppPath(to: string) {
   if (!to.startsWith('/') || hasUnsafeCharacters(to)) return adminHome
   if (!URL.canParse(to, placeholder)) return adminHome

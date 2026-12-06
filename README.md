@@ -1,4 +1,4 @@
-# Sitebook
+# Shinning
 
 A private, editable directory of projects, domains, GitHub repositories and
 infrastructure links. Built with TanStack Start, React, TypeScript, Better Auth,
@@ -9,8 +9,8 @@ Drizzle and PostgreSQL. A production hostname has not been configured.
 Use **Bun 1.4.4**. Install with `bun install --frozen-lockfile`. Copy
 `.env.example` to `.env` and supply the runtime values below. Generate a random
 auth secret locally with `bun -e 'console.log(crypto.randomUUID()+crypto.randomUUID())'`.
-Use an existing local Postgres database or create a dedicated `sitebook` database
-with `createdb sitebook` (Homebrew Postgres). Then:
+Use an existing local Postgres database or create a dedicated `shinning` database
+with `createdb shinning` (Homebrew Postgres). Then:
 
 ```sh
 bun run db:migrate
@@ -36,7 +36,7 @@ bun run build
 
 `test` and `test:e2e` create and remove a disposable Postgres cluster. Homebrew
 Postgres (`initdb`, `pg_ctl`) must be on PATH. They never use `.env`'s database:
-`E2E_DATABASE_URL`, if supplied, must name a local disposable `sitebook_e2e*`
+`E2E_DATABASE_URL`, if supplied, must name a local disposable `shinning_e2e*`
 database. Test users have random credentials; email delivery is replaced at the
 auth factory boundary in integration tests. Browser tests sign in through the
 real password form and use a production build. No test authentication route is

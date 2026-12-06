@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "sitebook",
+      "name": "shinning",
       "dependencies": {
         "@base-ui/react": "^1.9.0",
         "@better-auth-ui/core": "^1.7.34",

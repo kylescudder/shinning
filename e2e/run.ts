@@ -19,7 +19,7 @@ import { hashPassword } from 'better-auth/crypto'
 import postgres from 'postgres'
 
 // Per-repository settings.
-const DATABASE_NAME = 'sitebook_e2e'
+const DATABASE_NAME = 'shinning_e2e'
 const MIGRATE = ['bun', 'server/migrate.ts']
 const BUILD = ['bun', 'run', 'build']
 

@@ -1,6 +1,6 @@
 # Herman deployment
 
-Sitebook is prepared for Herman, but no production domain or host environment
+Shinning is prepared for Herman, but no production domain or host environment
 has been provisioned and no automatic release workflow is installed.
 
 1. Create a dedicated Postgres database and separate migration owner/runtime roles.
@@ -15,12 +15,12 @@ has been provisioned and no automatic release workflow is installed.
    allowlist in `AUTH_ALLOWED_EMAILS`.
 4. Authenticate the sender domain in Brevo and provide its API key. Email code
    and magic-link sign-in create an account only for an allowlisted address.
-5. Build with `docker build -t sitebook:<revision> .`. The image verifies sharp's
+5. Build with `docker build -t shinning:<revision> .`. The image verifies sharp's
    JPEG codec during the build. It runs as the unprivileged `bun` user.
 6. Before swapping images, run `bun server/migrate.ts` inside the new image with
    the database owner's DATABASE_URL. Use the restricted role at app runtime.
 7. Launch with the protected env file, on port 4321 inside the host network;
-   check sign-in and persistence. Open Sitebook and click **Import starter
+   check sign-in and persistence. Open Shinning and click **Import starter
    inventory** once. Fill in account-specific tunnel links from Cloudflare.
 
 Migrations are additive. Back up before an eventual schema contraction. Keep

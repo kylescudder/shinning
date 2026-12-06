@@ -222,7 +222,7 @@ export function EmailOtp({ className, sessionPending = false }: EmailOtpProps) {
     <Card className={cn('w-full max-w-sm', className)}>
       <ReauthenticationNotice />
       <CardHeader>
-        <CardTitle className='text-xl'>Sign in to Sitebook</CardTitle>
+        <CardTitle className='text-xl'>Sign in to Shinning</CardTitle>
 
         <CardDescription>
           {codeSent

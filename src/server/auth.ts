@@ -1,15 +1,15 @@
 import '@tanstack/react-start/server-only'
 import { db } from './db'
 import { readEnv } from './env'
-import { createSitebookAuth } from './auth-factory'
+import { createShinningAuth } from './auth-factory'
 import { sendLinkEmail, sendLoginEmail } from './auth-email'
 
-let instance: ReturnType<typeof createSitebookAuth> | undefined
+let instance: ReturnType<typeof createShinningAuth> | undefined
 
 export function getBetterAuth() {
   if (instance) return instance
   const env = readEnv()
-  instance = createSitebookAuth(
+  instance = createShinningAuth(
     db,
     {
       baseURL: env.BETTER_AUTH_URL,

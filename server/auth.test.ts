@@ -5,7 +5,7 @@ import postgres from 'postgres'
 import { hashPassword } from 'better-auth/crypto'
 import sharp from 'sharp'
 import * as schema from '../src/server/schema'
-import { createSitebookAuth } from '../src/server/auth-factory'
+import { createShinningAuth } from '../src/server/auth-factory'
 import { createProjectHandler } from '../src/server/project-handler'
 import { createProfileHandler } from '../src/server/profile-handler'
 if (!process.env.TEST_DATABASE_URL)
@@ -16,7 +16,7 @@ const sql = postgres(process.env.TEST_DATABASE_URL, {
 })
 const db = drizzle(sql, { schema })
 const origin = 'http://localhost:4321'
-const secret = 'sitebook-integration-test-secret-32-characters'
+const secret = 'shinning-integration-test-secret-32-characters'
 const password = 'Disposable password 123!'
 const created: string[] = []
 beforeEach(async () => {
@@ -31,7 +31,7 @@ function fixture() {
     allowed = [email]
   const codes: string[] = [],
     links: { kind: string; url: string }[] = []
-  const auth = createSitebookAuth(
+  const auth = createShinningAuth(
     db,
     { baseURL: origin, secret, adminEmails: allowed, dailyEmailLimit: 40 },
     async (_email, otp) => {

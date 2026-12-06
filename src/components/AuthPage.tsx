@@ -10,7 +10,7 @@ export function AuthPage() {
     <div className='auth-page'>
       <header>
         <Link to='/' className='brand'>
-          <span className='brand-icon'>S</span>Sitebook
+          <span className='brand-icon'>S</span>Shinning
         </Link>
         <p>Your projects. One place.</p>
       </header>
