@@ -1,0 +1,351 @@
+---
+import projects from '../data/projects.json'
+import '../styles/global.css'
+const cloudflare = 'https://dash.cloudflare.com/'
+const hostnames = projects.flatMap((p) =>
+  p.domains.map((d) => ({ ...d, project: p.name }))
+)
+---
+
+<!doctype html>
+<html lang='en'>
+  <head>
+    <meta charset='UTF-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1' />
+    <meta
+      name='description'
+      content='Your projects, domains, repositories and infrastructure in one place.'
+    />
+    <title>Sitebook — Your project directory</title>
+    <link rel='icon' href='/favicon.svg' type='image/svg+xml' />
+  </head>
+  <body>
+    <aside class='sidebar'>
+      <a class='brand' href='/' aria-label='Sitebook home'
+        ><span class='brand-icon'>S</span>Sitebook</a
+      >
+      <p class='sidebar-caption'>Your corner of the web</p>
+      <nav aria-label='Directory views'>
+        <button class='nav-item active' data-view='projects' aria-pressed='true'
+          ><span>▦</span> Projects <span class='count'>{projects.length}</span
+          ></button
+        >
+        <button class='nav-item' data-view='domains' aria-pressed='false'
+          ><span>◎</span> All hostnames <span class='count'
+            >{hostnames.length}</span
+          ></button
+        >
+        <button class='nav-item' data-view='attention' aria-pressed='false'
+          ><span>◇</span> Needs attention <span class='count'
+            >{
+              projects.filter((p) => !p.repository || !p.tunnelUrl).length
+            }</span
+          ></button
+        >
+      </nav>
+      <div class='shortcuts'>
+        <h2>Quick access</h2>
+        <a href={cloudflare} target='_blank' rel='noopener noreferrer'
+          >Cloudflare dashboard</a
+        >
+        <a
+          href='https://github.com/kylescudder'
+          target='_blank'
+          rel='noopener noreferrer'>GitHub repositories</a
+        >
+        <a
+          href='https://github.com/kylescudder/deploy-core'
+          target='_blank'
+          rel='noopener noreferrer'>Deployment infrastructure</a
+        >
+      </div>
+      <div class='sidebar-bottom'>
+        <span class='small-mark'>H</span><div>
+          <strong>Herman</strong><span>Recorded hosting location</span>
+        </div>
+      </div>
+    </aside>
+    <main>
+      <header class='topbar'>
+        <span>Personal directory</span><button id='export' class='quiet-button'
+          >Download inventory</button
+        >
+      </header>
+      <section class='intro'>
+        <div>
+          <h1 id='view-title'>Projects</h1><p id='view-description'>
+            Everything you run, and the links that hold it together.
+          </p>
+        </div>
+        <span class='inventory-label'>Starter inventory · 6 December 2026</span>
+      </section>
+      <section class='toolbar' aria-label='Search and filter'>
+        <label class='search'
+          ><span aria-hidden='true'>⌕</span><input
+            id='search'
+            type='search'
+            placeholder='Find a project, domain or repository…'
+            aria-label='Search directory'
+          /><kbd>/</kbd></label
+        >
+        <label class='category-label'
+          >Category<select id='category' aria-label='Category'
+            ><option value='all'>All categories</option><option value='app'
+              >Apps</option
+            ><option value='website'>Websites</option><option
+              value='infrastructure'>Infrastructure</option
+            ></select
+          ></label
+        >
+      </section>
+      <div class='results-summary'>
+        <p id='result-count' role='status' aria-live='polite'>
+          {projects.length} projects
+        </p><span>Inventory only · Health not checked</span>
+      </div>
+      <section id='project-list' class='project-list' aria-label='Projects'>
+        {
+          projects.map((p) => (
+            <article
+              class='project'
+              data-project
+              data-category={p.category}
+              data-attention={!p.repository || !p.tunnelUrl ? 'true' : 'false'}
+              data-search={JSON.stringify(p).toLowerCase()}
+            >
+              <div class='project-heading'>
+                <>
+                  <span class:list={['project-icon', p.id]} aria-hidden='true'>
+                    {p.name.substring(0, 1)}
+                  </span>
+                  <div>
+                    <>
+                      <h2>{p.name}</h2>
+                      <p>{p.description}</p>
+                    </>
+                  </div>
+                  <span class='category-tag'>
+                    {p.category === 'app'
+                      ? 'App'
+                      : p.category === 'website'
+                        ? 'Website'
+                        : 'Infrastructure'}
+                  </span>
+                </>
+              </div>
+              <div class='project-body'>
+                <div class='domain-list'>
+                  <h3>
+                    Hostnames <span>{p.domains.length}</span>
+                  </h3>
+                  {p.domains.map((d) => (
+                    <div class='domain'>
+                      <a
+                        href={`https://${d.hostname}`}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                      >
+                        {d.hostname}
+                      </a>
+                      <span>{d.purpose}</span>
+                    </div>
+                  ))}
+                </div>
+                <div class='resources'>
+                  <h3>Manage project</h3>
+                  {p.repository ? (
+                    <a
+                      href={p.repository}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                    >
+                      <span>GitHub repository</span>
+                      <small>
+                        {p.repository.replace('https://github.com/', '')}
+                      </small>
+                    </a>
+                  ) : (
+                    <p class='missing'>Repository not recorded</p>
+                  )}
+                  {p.tunnelUrl ? (
+                    <a
+                      href={p.tunnelUrl}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                    >
+                      Cloudflare tunnel
+                    </a>
+                  ) : (
+                    <>
+                      <a
+                        href={cloudflare}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                      >
+                        <span>Open Cloudflare</span>
+                        <small>Find the Herman tunnel</small>
+                      </a>
+                      <p class='missing'>Direct tunnel link needed</p>
+                    </>
+                  )}
+                  <span class='hosting'>
+                    Hosted on <strong>{p.hosting}</strong>
+                  </span>
+                </div>
+              </div>
+              <details>
+                <>
+                  <summary>Inventory notes</summary>
+                  <p>
+                    {p.notes} Links and availability have not been checked. Edit{' '}
+                    <code>src/data/projects.json</code> to add or update
+                    entries.
+                  </p>
+                </>
+              </details>
+            </article>
+          ))
+        }
+      </section>
+      <section id='hostname-list' hidden aria-label='Hostnames'>
+        <div class='table-wrap'>
+          <table>
+            <thead
+              ><tr><th>Hostname</th><th>Project</th><th>Purpose</th></tr></thead
+            ><tbody
+              >{
+                hostnames.map((d) => (
+                  <tr
+                    data-hostname
+                    data-search={`${d.hostname} ${d.project} ${d.purpose}`.toLowerCase()}
+                    data-category={
+                      projects.find((p) => p.name === d.project)?.category
+                    }
+                  >
+                    <>
+                      <td>
+                        <a
+                          href={`https://${d.hostname}`}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                        >
+                          {d.hostname}
+                        </a>
+                      </td>
+                      <td>{d.project}</td>
+                      <td>{d.purpose}</td>
+                    </>
+                  </tr>
+                ))
+              }</tbody
+            >
+          </table>
+        </div>
+      </section>
+      <div id='empty' hidden>
+        <h2>No matches</h2><p>
+          Try another project name or hostname, or reset your filters.
+        </p><button class='quiet-button' id='reset'>Reset filters</button>
+      </div>
+      <footer>
+        Maintain the directory in <code>src/data/projects.json</code>. This
+        starter covers the routes visible in your screenshot.
+      </footer>
+    </main>
+    <script
+      is:inline
+      id='inventory-data'
+      type='application/json'
+      set:html={JSON.stringify(projects).replace(/</g, '\u003c')}
+    />
+    <script>
+      const search = document.querySelector<HTMLInputElement>('#search')!
+      const category = document.querySelector<HTMLSelectElement>('#category')!
+      let view = 'projects'
+      const copy: Record<string, [string, string]> = {
+        projects: [
+          'Projects',
+          'Everything you run, and the links that hold it together.'
+        ],
+        domains: [
+          'All hostnames',
+          'Every recorded hostname, with its project and purpose.'
+        ],
+        attention: [
+          'Needs attention',
+          'Fill in missing repository and direct tunnel links.'
+        ]
+      }
+      function render() {
+        const domains = view === 'domains'
+        document.querySelector<HTMLElement>('#project-list')!.hidden = domains
+        document.querySelector<HTMLElement>('#hostname-list')!.hidden = !domains
+        let count = 0
+        const selector = domains ? '[data-hostname]' : '[data-project]'
+        document.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+          const matches =
+            (el.dataset.search ?? '').includes(
+              search.value.trim().toLowerCase()
+            ) &&
+            (category.value === 'all' ||
+              category.value === el.dataset.category) &&
+            (view !== 'attention' || el.dataset.attention === 'true')
+          el.hidden = !matches
+          if (matches) count++
+        })
+        document.querySelector('#result-count')!.textContent =
+          `${count} ${domains ? (count === 1 ? 'hostname' : 'hostnames') : count === 1 ? 'project' : 'projects'}`
+        document.querySelector<HTMLElement>('#empty')!.hidden = count !== 0
+      }
+      search.addEventListener('input', render)
+      category.addEventListener('change', render)
+      document
+        .querySelectorAll<HTMLButtonElement>('[data-view]')
+        .forEach((button) =>
+          button.addEventListener('click', () => {
+            view = button.dataset.view!
+            document.querySelectorAll('[data-view]').forEach((b) => {
+              b.classList.toggle('active', b === button)
+              b.setAttribute('aria-pressed', String(b === button))
+            })
+            document.querySelector('#view-title')!.textContent = copy[view][0]
+            document.querySelector('#view-description')!.textContent =
+              copy[view][1]
+            render()
+          })
+        )
+      document.querySelector('#reset')!.addEventListener('click', () => {
+        search.value = ''
+        category.value = 'all'
+        render()
+        search.focus()
+      })
+      document.addEventListener('keydown', (e) => {
+        if (
+          e.key === '/' &&
+          !(
+            e.target instanceof HTMLInputElement ||
+            e.target instanceof HTMLTextAreaElement ||
+            e.target instanceof HTMLSelectElement
+          )
+        ) {
+          e.preventDefault()
+          search.focus()
+        }
+      })
+      document.querySelector('#export')!.addEventListener('click', () => {
+        const url = URL.createObjectURL(
+          new Blob(
+            [document.querySelector('#inventory-data')!.textContent ?? '[]'],
+            { type: 'application/json' }
+          )
+        )
+        const a = document.createElement('a')
+        a.href = url
+        a.download = 'sitebook-inventory.json'
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(url), 1000)
+      })
+    </script>
+  </body>
+</html>

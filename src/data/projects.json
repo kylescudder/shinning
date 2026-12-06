@@ -1,0 +1,138 @@
+[
+  {
+    "id": "balm",
+    "name": "Balm",
+    "category": "website",
+    "description": "Website and authentication services for Balm.",
+    "repository": "https://github.com/kylescudder/balm",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "getbalm.app",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "www.getbalm.app",
+        "purpose": "Alias"
+      },
+      {
+        "hostname": "auth.getbalm.app",
+        "purpose": "Authentication"
+      },
+      {
+        "hostname": "deploy-auth.getbalm.app",
+        "purpose": "Deployment"
+      },
+      {
+        "hostname": "deploy-site.getbalm.app",
+        "purpose": "Deployment"
+      }
+    ],
+    "notes": "Starter inventory from the supplied Cloudflare screenshot. Not a complete route export."
+  },
+  {
+    "id": "deadwax",
+    "name": "Deadwax Club",
+    "category": "app",
+    "description": "Website, authentication, sync and deployment services.",
+    "repository": "https://github.com/kylescudder/deadwaxclub",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "deadwaxclub.app",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "auth.deadwaxclub.app",
+        "purpose": "Authentication"
+      },
+      {
+        "hostname": "sync.deadwaxclub.app",
+        "purpose": "Sync"
+      },
+      {
+        "hostname": "deploy-api.deadwaxclub.app",
+        "purpose": "Deployment"
+      }
+    ],
+    "notes": "Starter inventory from the supplied Cloudflare screenshot. Not a complete route export. Website roots for Diald and Deadwax are also recorded in their local project documentation."
+  },
+  {
+    "id": "diald",
+    "name": "Diald",
+    "category": "app",
+    "description": "Website and sync services for Diald.",
+    "repository": "https://github.com/kylescudder/dialdclub",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "diald.club",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "sync.diald.club",
+        "purpose": "Sync"
+      }
+    ],
+    "notes": "Starter inventory from the supplied Cloudflare screenshot. Not a complete route export. Website roots for Diald and Deadwax are also recorded in their local project documentation."
+  },
+  {
+    "id": "sticky",
+    "name": "Sticky",
+    "category": "app",
+    "description": "Two known hostnames; repository and purpose need confirmation.",
+    "repository": null,
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "sticky.kylescudder.co.uk",
+        "purpose": "Service"
+      },
+      {
+        "hostname": "sticky.thescudders.org",
+        "purpose": "Service"
+      }
+    ],
+    "notes": "Starter inventory from the supplied Cloudflare screenshot. Not a complete route export."
+  },
+  {
+    "id": "spooktober",
+    "name": "Spooktober",
+    "category": "website",
+    "description": "Seasonal project hosted through Herman.",
+    "repository": "https://github.com/kylescudder/spooktober",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "spooktober.kylescudder.co.uk",
+        "purpose": "Website"
+      }
+    ],
+    "notes": "Starter inventory from the supplied Cloudflare screenshot. Not a complete route export."
+  },
+  {
+    "id": "infrastructure",
+    "name": "Herman infrastructure",
+    "category": "infrastructure",
+    "description": "Shared deployment and infrastructure services.",
+    "repository": "https://github.com/kylescudder/deploy-core",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "deploy.kylescudder.co.uk",
+        "purpose": "Deployment"
+      },
+      {
+        "hostname": "infra-test.kylescudder.co.uk",
+        "purpose": "Testing"
+      }
+    ],
+    "notes": "Starter inventory from the supplied Cloudflare screenshot. Not a complete route export."
+  }
+]
