@@ -1,0 +1,221 @@
+import { randomUUID } from 'node:crypto'
+import { and, eq, inArray, asc } from 'drizzle-orm'
+import { z } from 'zod'
+import type { db } from './db'
+import { projects, domains } from './schema'
+import { isVerifiedAdmin } from './auth-policy'
+import { projectInput } from '../lib/project'
+import starter from '../data/projects.json'
+type Identity = { id: string; email: string; emailVerified: boolean }
+type Settings = {
+  origin: string
+  allowedEmails: readonly string[]
+  getSession: (headers: Headers) => Promise<{ user: Identity } | null>
+}
+class RequestError extends Error {
+  constructor(
+    public status: number,
+    message: string
+  ) {
+    super(message)
+  }
+}
+async function body(request: Request) {
+  const reader = request.body?.getReader()
+  if (!reader) throw new RequestError(400, 'Request body is required.')
+  const chunks: Uint8Array[] = []
+  let size = 0
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > 100_000) {
+        await reader.cancel()
+        throw new RequestError(413, 'This project is too large.')
+      }
+      chunks.push(value)
+    }
+  } finally {
+    reader.releaseLock()
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString()) as unknown
+  } catch {
+    throw new RequestError(400, 'Enter valid project data.')
+  }
+}
+export function createProjectHandler(database: typeof db, settings: Settings) {
+  const json = (data: unknown, status = 200) =>
+    Response.json(data, {
+      status,
+      headers: {
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff'
+      }
+    })
+  return async (request: Request) => {
+    try {
+      const session = await settings.getSession(request.headers)
+      if (!session)
+        return json({ error: 'Sign in to view your projects.' }, 401)
+      if (!isVerifiedAdmin(session.user, settings.allowedEmails))
+        return json({ error: 'This account does not have access.' }, 403)
+      if (
+        request.method !== 'GET' &&
+        (request.headers.get('origin') !== settings.origin ||
+          request.headers.get('sec-fetch-site') === 'cross-site')
+      )
+        return json({ error: 'Cross-site request refused.' }, 403)
+      const owner = eq(projects.ownerId, session.user.id)
+      const tail = new URL(request.url).pathname
+        .slice('/api/projects'.length)
+        .replace(/^\//, '')
+      if (request.method === 'GET' && !tail) {
+        const rows = await database
+          .select()
+          .from(projects)
+          .where(owner)
+          .orderBy(asc(projects.name))
+        const domainRows = rows.length
+          ? await database
+              .select()
+              .from(domains)
+              .where(
+                inArray(
+                  domains.projectId,
+                  rows.map((p) => p.id)
+                )
+              )
+              .orderBy(asc(domains.hostname))
+          : []
+        return json(
+          rows.map(({ ownerId: _owner, ...p }) => ({
+            ...p,
+            domains: domainRows
+              .filter((d) => d.projectId === p.id)
+              .map(({ hostname, purpose }) => ({ hostname, purpose }))
+          }))
+        )
+      }
+      if (request.method === 'POST' && tail === 'import') {
+        await database.transaction(async (tx) => {
+          for (const item of starter) {
+            const { id: _starterId, ...entry } = item
+            const parsed = projectInput.parse({ ...entry, resources: [] })
+            const id = `${session.user.id}-starter-${item.id}`
+            const { domains: items, ...values } = parsed
+            const [created] = await tx
+              .insert(projects)
+              .values({
+                ...values,
+                resources: [],
+                id,
+                ownerId: session.user.id
+              })
+              .onConflictDoNothing()
+              .returning({ id: projects.id })
+            if (created && items.length)
+              await tx
+                .insert(domains)
+                .values(
+                  items.map((d) => ({ ...d, id: randomUUID(), projectId: id }))
+                )
+          }
+        })
+        return json({ success: true })
+      }
+      if (request.method === 'POST' && !tail) {
+        const parsed = projectInput.safeParse(await body(request))
+        if (!parsed.success)
+          return json({ error: parsed.error.issues[0].message }, 400)
+        const { domains: items, resources, ...values } = parsed.data
+        const id = randomUUID()
+        await database.transaction(async (tx) => {
+          await tx.insert(projects).values({
+            ...values,
+            resources: resources.map((r) => ({ ...r, url: r.url! })),
+            id,
+            ownerId: session.user.id
+          })
+          if (items.length)
+            await tx
+              .insert(domains)
+              .values(
+                items.map((d) => ({ ...d, id: randomUUID(), projectId: id }))
+              )
+        })
+        return json({ id }, 201)
+      }
+      if (tail && ['PUT', 'DELETE'].includes(request.method)) {
+        const raw = await body(request)
+        const envelope = z
+          .object({ version: z.number().int().positive() })
+          .safeParse(raw)
+        if (!envelope.success)
+          return json(
+            { error: 'A project version is required. Reload and try again.' },
+            400
+          )
+        const match = and(
+          owner,
+          eq(projects.id, tail),
+          eq(projects.version, envelope.data.version)
+        )
+        if (request.method === 'DELETE') {
+          const deleted = await database
+            .delete(projects)
+            .where(match)
+            .returning({ id: projects.id })
+          if (!deleted.length)
+            return json(
+              {
+                error:
+                  'This project changed or was removed. Reload before trying again.'
+              },
+              409
+            )
+          return json({ success: true })
+        }
+        const { version: _v, ...input } = raw as Record<string, unknown>
+        const parsed = projectInput.safeParse(input)
+        if (!parsed.success)
+          return json({ error: parsed.error.issues[0].message }, 400)
+        const { domains: items, resources, ...values } = parsed.data
+        await database.transaction(async (tx) => {
+          const updated = await tx
+            .update(projects)
+            .set({
+              ...values,
+              resources: resources.map((r) => ({ ...r, url: r.url! })),
+              version: envelope.data.version + 1,
+              updatedAt: new Date()
+            })
+            .where(match)
+            .returning({ id: projects.id })
+          if (!updated.length)
+            throw new RequestError(
+              409,
+              'This project changed or was removed. Reload before saving again.'
+            )
+          await tx.delete(domains).where(eq(domains.projectId, tail))
+          if (items.length)
+            await tx
+              .insert(domains)
+              .values(
+                items.map((d) => ({ ...d, id: randomUUID(), projectId: tail }))
+              )
+        })
+        return json({ success: true })
+      }
+      return json({ error: 'Not found' }, 404)
+    } catch (error) {
+      if (error instanceof RequestError)
+        return json({ error: error.message }, error.status)
+      return json(
+        { error: 'Unable to save the inventory. Please try again.' },
+        500
+      )
+    }
+  }
+}
