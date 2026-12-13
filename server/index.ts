@@ -1,6 +1,9 @@
 import { join, normalize } from 'node:path'
 import { readEnv } from '../src/server/env'
+import { createHealthCheck, healthResponse } from '../src/server/health'
 const env = readEnv()
+const revision = env.SHINNING_REVISION
+const checkHealth = createHealthCheck(env.DATABASE_URL)
 const clientDirectory = join(import.meta.dir, '../dist/client')
 const entry = '../dist/server/server.js'
 const { default: app } = (await import(entry)) as {
@@ -12,7 +15,13 @@ export default {
   async fetch(request: Request) {
     const path = new URL(request.url).pathname
     let response: Response | undefined
-    if (request.method === 'GET' && path !== '/') {
+    // Served before the app, so readiness doesn't depend on auth or rendering.
+    if (path === '/healthz')
+      response =
+        request.method === 'GET'
+          ? await healthResponse(checkHealth, revision)
+          : new Response(null, { status: 405, headers: { Allow: 'GET' } })
+    if (!response && request.method === 'GET' && path !== '/') {
       try {
         const filePath = normalize(
           join(clientDirectory, decodeURIComponent(path))
@@ -34,6 +43,7 @@ export default {
     )
     response.headers.set('X-Content-Type-Options', 'nosniff')
     response.headers.set('Referrer-Policy', 'same-origin')
+    response.headers.set('X-Shinning-Revision', revision)
     return response
   }
 }

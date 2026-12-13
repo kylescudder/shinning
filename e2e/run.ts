@@ -155,6 +155,7 @@ try {
       './server/projects.test.ts',
       './server/auth.test.ts',
       './server/auth-email.test.ts',
+      './server/health.test.ts',
       './client/safe-path.test.ts'
     ],
     { ...process.env, TEST_DATABASE_URL: databaseUrl }

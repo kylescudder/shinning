@@ -55,9 +55,16 @@ Version checks refuse stale edits rather than overwriting another tab's work.
 
 ## Deployment
 
-Prepared for Herman; see [deploy/README.md](deploy/README.md) for runtime roles,
-Caddy, tunnel routing, sender setup and Docker commands. No production deployment
-or automatic release workflow is configured. CI runs checks and browser tests.
+Pull requests run **Check** (typecheck, lint, formatting, integration and browser
+tests). Every push to `main` runs **Release**: the same checks, then a
+multi-platform image published to `ghcr.io/kylescudder/shinning` with an attested
+digest and the commit baked in as its revision. Herman's deploy-core pulls that
+digest, backs up, migrates and swaps the container; no source is built on Herman.
+
+The deploy step stays off until `DEPLOY_ENABLED` is `true`. Host adoption and
+the GitHub settings it needs are in [deploy/README.md](deploy/README.md).
+`GET /healthz` returns `{"ok":true,"revision":"…"}` when Postgres is reachable
+and 503 otherwise; the image's HEALTHCHECK uses it.
 
 ## Managing your inventory
 
@@ -89,6 +96,7 @@ no Cloudflare/GitHub API synchronization is configured. Starter content lives in
 | `AUTH_ALLOWED_EMAILS`    | yes      | Nonempty comma-separated verified-email allowlist              |
 | `PORT`                   | no       | Listen port, defaults to 4321                                  |
 | `NODE_ENV`               | no       | development, test or production                                |
+| `SHINNING_REVISION`      | no       | Baked into release images; never set on the host               |
 
 No credentials are sent to the browser or embedded in builds. Sign-up is closed;
 password, email code, magic link and passkey are available. Profile supports a

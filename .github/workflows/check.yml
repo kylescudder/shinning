@@ -1,5 +1,11 @@
 name: Check
-on: [push, pull_request]
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -17,7 +23,7 @@ jobs:
       - name: Check formatting
         run: bun run format:check
       - name: Expose Postgres binaries
-        run: echo "$(pg_config --bindir)" >> "$GITHUB_PATH"
+        run: pg_config --bindir >> "$GITHUB_PATH"
       - name: Test
         run: bun run test
       - name: Build

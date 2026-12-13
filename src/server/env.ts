@@ -55,6 +55,12 @@ export function readEnv(env = process.env) {
         )
         .pipe(z.array(z.email()).min(1)),
       PORT: z.coerce.number().int().min(1).max(65535).default(4321),
+      // Baked into release images; deploy acceptance compares it with the
+      // image's OCI revision label.
+      SHINNING_REVISION: z
+        .string()
+        .regex(/^([0-9a-f]{40}|unknown)$/)
+        .default('unknown'),
       NODE_ENV: z
         .enum(['development', 'production', 'test'])
         .default('development')
