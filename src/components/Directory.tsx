@@ -149,9 +149,10 @@ export function Directory() {
     <div className='app-shell'>
       <aside className='sidebar'>
         <a className='brand' href='/'>
-          <span className='brand-icon'>S</span>Shinning
+          <img className='brand-icon' src='/favicon.svg' alt='' />
+          Shinning
         </a>
-        <p className='sidebar-caption'>Your corner of the web</p>
+        <p className='sidebar-caption'>Keeping your patch of the web tidy</p>
         <nav aria-label='Directory views'>
           {(Object.keys(views) as View[]).map((v) => (
             <button

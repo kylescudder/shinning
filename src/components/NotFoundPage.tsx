@@ -4,7 +4,8 @@ export function NotFoundPage() {
     <div className='auth-page not-found-page'>
       <header>
         <Link to='/' className='brand'>
-          <span className='brand-icon'>S</span>Shinning
+          <img className='brand-icon' src='/favicon.svg' alt='' />
+          Shinning
         </Link>
         <p>Your projects. One place.</p>
       </header>

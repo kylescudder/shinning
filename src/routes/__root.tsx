@@ -11,6 +11,16 @@ export const Route = createRootRoute({
       { title: 'Shinning' }
     ],
     links: [
+      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+      {
+        rel: 'preconnect',
+        href: 'https://fonts.gstatic.com',
+        crossOrigin: 'anonymous'
+      },
+      {
+        rel: 'stylesheet',
+        href: 'https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&display=swap'
+      },
       { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
       { rel: 'stylesheet', href: styles },
       { rel: 'stylesheet', href: directory }
