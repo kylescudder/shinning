@@ -11,12 +11,17 @@ import { BetterAuthUIProvider } from '@/components/BetterAuthUIProvider'
 
 export function ProfilePage() {
   return (
-    <div className='min-h-screen bg-slate-100 px-4 py-8 text-slate-900 sm:px-8'>
+    <div className='min-h-screen bg-[var(--page-bg)] px-4 py-8 text-[var(--ink)] sm:px-8'>
       <main className='mx-auto w-full max-w-3xl'>
-        <Link to='/' className='text-slate-600 underline underline-offset-4'>
+        <Link
+          to='/'
+          className='text-[var(--directory-muted)] underline underline-offset-4'
+        >
           Back to Shinning
         </Link>
-        <h1 className='mt-6 mb-8 text-3xl font-bold'>Your profile</h1>
+        <h1 className='mt-6 mb-8 font-[family-name:var(--display)] text-3xl font-bold text-[var(--heading)]'>
+          Your profile
+        </h1>
         <BetterAuthUIProvider redirectTo='/profile'>
           <BetterAuthProfile />
         </BetterAuthUIProvider>
@@ -52,7 +57,7 @@ function BetterAuthProfile() {
   }, [isPending, navigate, session])
   if (!session)
     return (
-      <p role='status' className='text-slate-600'>
+      <p role='status' className='text-[var(--directory-muted)]'>
         Checking sign-in…
       </p>
     )
@@ -80,11 +85,11 @@ function BetterAuthProfile() {
         <ChangePassword />
       </div>
       <Passkeys className='mt-8' />
-      <p className='mt-4 text-sm text-slate-600'>
+      <p className='mt-4 text-sm text-[var(--directory-muted)]'>
         Email codes remain available for recovery.
       </p>
       {error && (
-        <p role='alert' className='mt-6 text-red-700'>
+        <p role='alert' className='mt-6 text-[var(--error-ink)]'>
           {error}
         </p>
       )}
@@ -92,7 +97,7 @@ function BetterAuthProfile() {
         type='button'
         disabled={signingOut}
         onClick={() => void signOut()}
-        className='mt-8 rounded-lg border border-slate-300 px-5 py-3 text-slate-800 hover:bg-slate-200 disabled:opacity-60'
+        className='mt-8 rounded-lg border border-[var(--line-strong)] px-5 py-3 text-[var(--ink)] hover:bg-[var(--surface-soft)] disabled:opacity-60'
       >
         {signingOut ? 'Signing out…' : 'Sign out'}
       </button>
