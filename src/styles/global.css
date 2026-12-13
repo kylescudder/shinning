@@ -666,6 +666,21 @@ td a {
   color: #59677e;
   margin: 20px 0 30px;
 }
+.not-found-page {
+  max-width: 560px;
+}
+.not-found-page h1 {
+  line-height: 1.15;
+}
+.not-found-page main > p {
+  color: #59677e;
+  line-height: 1.6;
+  margin: 0 0 28px;
+}
+.not-found-page .primary-button {
+  display: inline-block;
+  text-decoration: none;
+}
 .auth-note {
   font-size: 0.875rem;
   color: #59677e;
