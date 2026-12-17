@@ -7,11 +7,18 @@ permissions:
   contents: read
 
 jobs:
+  # One job, because the main ruleset requires the `check` status: every
+  # step below, browser tests included, must pass for it to go green.
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: 'true'
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.4
       - name: Install dependencies
@@ -24,19 +31,24 @@ jobs:
         run: bun run format:check
       - name: Expose Postgres binaries
         run: pg_config --bindir >> "$GITHUB_PATH"
+      # Unit and database integration suites, gated by scripts/bun-suite.ts.
       - name: Test
         run: bun run test
       - name: Build
         run: bun run build
-      - name: Install browser
-        run: bunx --no-install playwright install --with-deps chromium
+      - name: Install browsers
+        run: bunx --no-install playwright install --with-deps chromium webkit
+      # Desktop, mobile and WebKit iPhone journeys, gated by
+      # e2e/check-results.ts. The Bun suites already ran above.
       - name: Browser tests
-        run: E2E_SKIP_BUILD=1 bun run test:e2e
-      - uses: actions/upload-artifact@v4
+        run: E2E_SKIP_BUILD=1 bun e2e/run.ts --browser-only
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: browser-evidence
+          name: test-evidence
+          if-no-files-found: ignore
           path: |
+            artifacts/test
             artifacts/e2e/report
             artifacts/e2e/results
             artifacts/e2e/results.json
