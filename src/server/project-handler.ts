@@ -213,7 +213,12 @@ export function createProjectHandler(database: typeof db, settings: Settings) {
       if (error instanceof RequestError)
         return json({ error: error.message }, error.status)
       return json(
-        { error: 'Unable to save the inventory. Please try again.' },
+        {
+          error:
+            request.method === 'GET'
+              ? 'Unable to load your projects. Please try again.'
+              : 'Unable to save the inventory. Please try again.'
+        },
         500
       )
     }

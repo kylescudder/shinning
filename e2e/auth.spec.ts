@@ -252,6 +252,8 @@ test('a magic link signs in once; an unlisted address gets the same answer and n
   await page.getByRole('button', { name: 'Send Magic Link' }).click()
   await expect(page).toHaveURL(/\/auth\/magic-link-sent$/)
   await expect(page.getByText('Check your email')).toBeVisible()
+  // Sign-up is closed, so the page offers none.
+  await expect(page.getByRole('link', { name: /sign up/i })).toHaveCount(0)
   await page.screenshot({ path: info.outputPath('link-sent.png') })
 
   const email = newcomers(info).link

@@ -253,7 +253,9 @@ test.describe('when the database is briefly unavailable', () => {
       .fill('Resilient project, edited')
     await takeOffline()
     await editor.getByRole('button', { name: 'Save project' }).click()
-    await expect(editor.getByRole('alert')).toContainText('Please try again')
+    await expect(editor.getByRole('alert')).toHaveText(
+      'Unable to save the inventory. Please try again.'
+    )
     await expect(
       editor.getByLabel('Project name', { exact: true })
     ).toHaveValue('Resilient project, edited')
@@ -273,7 +275,9 @@ test.describe('when the database is briefly unavailable', () => {
     // Loading fails: the inventory says so, and Reload inventory recovers.
     await takeOffline()
     await page.reload()
-    await expect(page.getByRole('alert')).toContainText('Please try again')
+    await expect(page.getByRole('alert')).toHaveText(
+      'Unable to load your projects. Please try again.'
+    )
     await expect(
       page.getByRole('button', { name: 'Add project', exact: true })
     ).toBeDisabled()

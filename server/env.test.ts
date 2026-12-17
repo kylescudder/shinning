@@ -96,3 +96,15 @@ test('BREVO_API_URL accepts https anywhere, and plain http only on this machine'
       'BREVO_API_URL'
     )
 })
+
+test('a value that is not a URL at all is reported by its setting name', () => {
+  for (const name of [
+    'DATABASE_URL',
+    'APP_ORIGIN',
+    'BETTER_AUTH_URL',
+    'BREVO_API_URL'
+  ])
+    expect(error({ ...base, [name]: 'not a url' }), name).toBe(
+      `Invalid environment variables: ${name}`
+    )
+})

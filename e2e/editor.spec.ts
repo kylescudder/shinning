@@ -227,7 +227,7 @@ test('a save or delete from a stale tab is refused and the newer edit is kept', 
 
 test('keyboard: slash focuses search, Escape closes the editor unsaved, Enter saves', async ({
   page
-}) => {
+}, info) => {
   await page.goto('/')
   await createProject(page, { name: 'Keyboard project' })
   await page.reload()
@@ -246,12 +246,9 @@ test('keyboard: slash focuses search, Escape closes the editor unsaved, Enter sa
     .click()
   const editor = page.getByRole('dialog')
   const name = editor.getByLabel('Project name', { exact: true })
-  // The modal editor takes focus.
-  await expect
-    .poll(() =>
-      page.evaluate(() => !!document.activeElement?.closest('dialog[open]'))
-    )
-    .toBe(true)
+  // The editor opens ready to type the name.
+  await expect(name).toBeFocused()
+  await page.screenshot({ path: info.outputPath('editor-opened.png') })
   await name.fill('Changed then abandoned')
   await page.keyboard.press('Escape')
   await expect(editor).not.toBeVisible()
@@ -263,7 +260,7 @@ test('keyboard: slash focuses search, Escape closes the editor unsaved, Enter sa
   await page.getByRole('button', { name: 'Add project', exact: true }).focus()
   await page.keyboard.press('Enter')
   await expect(editor).toBeVisible()
-  await name.click()
+  await expect(name).toBeFocused()
   await page.keyboard.type('Typed and saved')
   await page.keyboard.press('Enter')
   await expect(editor).not.toBeVisible()
