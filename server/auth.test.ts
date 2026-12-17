@@ -282,23 +282,54 @@ test('starter import is repeatable without overwriting edits', async () => {
       allowedEmails: f.allowed,
       getSession: (headers) => f.auth.api.getSession({ headers })
     })
-  const request = (method: string, tail = '') =>
+  const request = (method: string, tail = '', data?: unknown) =>
     handle(
       new Request(origin + '/api/projects' + tail, {
         method,
-        headers: { origin, cookie }
+        headers: { origin, cookie },
+        ...(data ? { body: JSON.stringify(data) } : {})
       })
     )
+  type Imported = {
+    id: string
+    name: string
+    version: number
+    domains: { hostname: string; purpose: string }[]
+  }
+  const hostnames = (projects: Imported[]) =>
+    projects.reduce((n, p) => n + p.domains.length, 0)
   expect((await request('POST', '/import')).status).toBe(200)
-  expect((await request('POST', '/import')).status).toBe(200)
-  const projects = await (await request('GET')).json()
-  expect(projects).toHaveLength(6)
+  const imported: Imported[] = await (await request('GET')).json()
+  expect(imported).toHaveLength(6)
+  expect(hostnames(imported)).toBe(16)
+
+  // Edit one starter project: rename it and keep only one hostname.
+  const balm = imported.find((p) => p.name === 'Balm')!
+  const {
+    id: _id,
+    version,
+    ...fields
+  } = balm as Imported & Record<string, unknown>
+  delete fields.updatedAt
   expect(
-    projects.reduce(
-      (n: number, p: { domains: unknown[] }) => n + p.domains.length,
-      0
-    )
-  ).toBe(16)
+    (
+      await request('PUT', '/' + balm.id, {
+        ...fields,
+        name: 'Balm, edited',
+        domains: [balm.domains[0]],
+        version
+      })
+    ).status
+  ).toBe(200)
+
+  expect((await request('POST', '/import')).status).toBe(200)
+  const again: Imported[] = await (await request('GET')).json()
+  expect(again).toHaveLength(6)
+  const edited = again.find((p) => p.id === balm.id)!
+  expect(edited.name).toBe('Balm, edited')
+  expect(edited.domains).toEqual([balm.domains[0]])
+  expect(hostnames(again)).toBe(16 - balm.domains.length + 1)
+  expect(again.some((p) => p.name === 'Balm')).toBe(false)
 })
 test('reset and magic links are single-use and refuse off-site callbacks', async () => {
   const f = fixture(),

@@ -19,14 +19,22 @@ export function getBetterAuth() {
     },
     (email, otp) =>
       sendLoginEmail(
-        { apiKey: env.BREVO_API_KEY, from: env.AUTH_EMAIL_FROM },
+        {
+          apiKey: env.BREVO_API_KEY,
+          from: env.AUTH_EMAIL_FROM,
+          apiUrl: env.BREVO_API_URL
+        },
         new URL(env.BETTER_AUTH_URL).origin,
         email,
         otp
       ),
     (email, kind, url) =>
       sendLinkEmail(
-        { apiKey: env.BREVO_API_KEY, from: env.AUTH_EMAIL_FROM },
+        {
+          apiKey: env.BREVO_API_KEY,
+          from: env.AUTH_EMAIL_FROM,
+          apiUrl: env.BREVO_API_URL
+        },
         new URL(env.BETTER_AUTH_URL).origin,
         email,
         kind,

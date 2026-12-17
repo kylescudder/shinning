@@ -60,7 +60,9 @@ export async function reserveEmailDelivery(
   return true
 }
 
-type MailConfig = { apiKey: string; from: string }
+// apiUrl is Brevo's API base (https://api.brevo.com/v3 unless BREVO_API_URL
+// points the e2e suite at its local stand-in).
+export type MailConfig = { apiKey: string; from: string; apiUrl: string }
 
 async function deliver(
   config: MailConfig,
@@ -68,7 +70,7 @@ async function deliver(
   message: { subject: string; text: string; html: string }
 ) {
   try {
-    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+    const response = await fetch(`${config.apiUrl}/smtp/email`, {
       method: 'POST',
       signal: AbortSignal.timeout(8000),
       headers: { 'api-key': config.apiKey, 'Content-Type': 'application/json' },

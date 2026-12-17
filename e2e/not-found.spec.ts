@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures'
 
 test('a signed-in visitor at an unknown address sees the not-found page and returns to projects', async ({
   page

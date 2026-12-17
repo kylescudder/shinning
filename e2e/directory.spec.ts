@@ -1,46 +1,88 @@
-import { test, expect } from '@playwright/test'
+import type { Download, Page } from '@playwright/test'
+import {
+  test,
+  expect,
+  accounts,
+  createProject,
+  ownerProjects,
+  sameSite,
+  withDatabase
+} from './fixtures'
 
-test('signed-out visitors are directed to sign in and cannot read project data', async ({
-  browser,
-  baseURL
-}, info) => {
-  const context = await browser.newContext({
-    viewport: info.project.use.viewport,
-    storageState: { cookies: [], origins: [] }
-  })
-  try {
-    const page = await context.newPage()
-    await page.goto(baseURL!)
-    await expect(page.locator('#email')).toBeVisible()
-    expect(
-      (await context.request.get(baseURL + '/api/projects')).status()
-    ).toBe(401)
-    await expect(page.getByText('getbalm.app', { exact: true })).toHaveCount(0)
-    await page.screenshot({
-      path: info.outputPath('sign-in.png'),
-      fullPage: true
-    })
-  } finally {
-    await context.close()
-  }
-})
-
-test('import starter projects, search hostnames, filter and download inventory', async ({
+const counted = (page: Page) => page.getByRole('status').first()
+const view = (page: Page, name: string) =>
   page
-}, info) => {
+    .getByRole('navigation', { name: 'Directory views' })
+    // The count badge is hidden on narrow screens.
+    .getByRole('button', { name: new RegExp(`^${name}(?: \\d+)?$`) })
+
+async function importStarter(page: Page) {
   await page.goto('/')
   await expect(
-    page.getByRole('button', { name: 'Add project', exact: true })
-  ).toBeEnabled()
-  const importButton = page.getByRole('button', {
-    name: 'Import starter inventory'
+    page.getByRole('heading', { name: 'Give your sites a home.' })
+  ).toBeVisible()
+  await expect(counted(page)).toHaveText('0 projects')
+  await page.getByRole('button', { name: 'Import starter inventory' }).click()
+  await expect(page.getByText('Starter inventory imported.')).toBeVisible()
+  await expect(counted(page)).toHaveText('6 projects')
+}
+
+async function downloaded(download: Download) {
+  expect(download.suggestedFilename()).toBe('shinning-inventory.json')
+  const chunks: Buffer[] = []
+  for await (const chunk of (await download.createReadStream())!)
+    chunks.push(Buffer.from(chunk))
+  return JSON.parse(Buffer.concat(chunks).toString()) as {
+    name: string
+    domains: unknown[]
+  }[]
+}
+
+test('starter import fills an empty inventory and importing again keeps your edits', async ({
+  page
+}, info) => {
+  await importStarter(page)
+  await view(page, 'All hostnames').click()
+  await expect(counted(page)).toHaveText('16 hostnames')
+  await view(page, 'Projects').click()
+  await page.screenshot({
+    path: info.outputPath('imported.png'),
+    fullPage: true
   })
-  if (await importButton.isVisible()) await importButton.click()
+
+  // Rename a starter project, then import again.
+  await page.getByRole('button', { name: 'Edit Balm', exact: true }).click()
+  const editor = page.getByRole('dialog')
+  await editor
+    .getByLabel('Project name', { exact: true })
+    .fill('Balm, renamed by me')
+  await editor.getByRole('button', { name: 'Save project' }).click()
+  await expect(editor).not.toBeVisible()
+  const again = await page.request.post('/api/projects/import', {
+    headers: sameSite,
+    data: {}
+  })
+  expect(again.status()).toBe(200)
+  await page.reload()
+  await expect(counted(page)).toHaveText('6 projects')
+  await view(page, 'All hostnames').click()
+  await expect(counted(page)).toHaveText('16 hostnames')
+  await view(page, 'Projects').click()
+  await expect(
+    page.getByRole('heading', { name: 'Balm, renamed by me', exact: true })
+  ).toBeVisible()
   await expect(
     page.getByRole('heading', { name: 'Balm', exact: true })
-  ).toBeVisible()
-  await page.getByRole('searchbox').fill('auth.getbalm.app')
-  await expect(page.getByRole('status').first()).toHaveText('1 project')
+  ).toHaveCount(0)
+})
+
+test('search finds projects by name and hostname, and filters narrow the hostname list', async ({
+  page
+}, info) => {
+  await importStarter(page)
+  const search = page.getByRole('searchbox', { name: 'Search directory' })
+  await search.fill('auth.getbalm.app')
+  await expect(counted(page)).toHaveText('1 project')
   const balm = page
     .getByRole('article')
     .filter({ has: page.getByRole('heading', { name: 'Balm', exact: true }) })
@@ -50,25 +92,38 @@ test('import starter projects, search hostnames, filter and download inventory',
   await expect(
     balm.getByRole('link', { name: 'auth.getbalm.app', exact: true })
   ).toHaveAttribute('href', 'https://auth.getbalm.app')
-  await page.getByRole('searchbox').fill('')
-  await page.getByRole('button', { name: 'All hostnames' }).click()
+  await search.fill('deadwax club')
+  await expect(counted(page)).toHaveText('1 project')
+  await expect(
+    page.getByRole('heading', { name: 'Deadwax Club', exact: true })
+  ).toBeVisible()
+
+  await search.fill('')
+  await view(page, 'All hostnames').click()
+  await expect(view(page, 'All hostnames')).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  )
+  await expect(
+    page.getByRole('heading', { name: 'All hostnames', level: 1 })
+  ).toBeVisible()
+  await expect(counted(page)).toHaveText('16 hostnames')
   await page
     .getByLabel('Category', { exact: true })
     .selectOption('infrastructure')
-  await expect(page.getByRole('status').first()).toHaveText('2 hostnames')
-  await page.getByRole('searchbox').fill('not-a-known-domain')
+  await expect(counted(page)).toHaveText('2 hostnames')
+  await expect(
+    page.getByRole('table').getByRole('row').filter({ hasText: 'Herman' })
+  ).toHaveCount(2)
+  await search.fill('not-a-known-domain')
   await expect(page.getByRole('heading', { name: 'No matches' })).toBeVisible()
   await page.getByRole('button', { name: 'Reset filters' }).click()
-  await expect(page.getByRole('status').first()).toHaveText('16 hostnames')
-  const event = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Download inventory' }).click()
-  const download = await event
-  expect(download.suggestedFilename()).toBe('shinning-inventory.json')
-  const stream = await download.createReadStream(),
-    chunks: Buffer[] = []
-  for await (const chunk of stream!) chunks.push(Buffer.from(chunk))
-  expect(JSON.parse(Buffer.concat(chunks).toString())).toHaveLength(6)
-  await page.getByRole('button', { name: 'Projects', exact: false }).click()
+  await expect(counted(page)).toHaveText('16 hostnames')
+  await expect(search).toHaveValue('')
+  await expect(page.getByLabel('Category', { exact: true })).toHaveValue('all')
+
+  await view(page, 'Projects').click()
+  await expect(counted(page)).toHaveText('6 projects')
   await expect
     .poll(() =>
       page.evaluate(
@@ -82,126 +137,156 @@ test('import starter projects, search hostnames, filter and download inventory',
   })
 })
 
-test('create, validate, edit and delete a project with persisted domains and helpful links', async ({
+test('needs attention lists only projects missing a repository or tunnel link', async ({
   page
-}, info) => {
-  const name = `Browser project ${info.project.name}`
+}) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Add project', exact: true }).click()
+  await createProject(page, {
+    name: 'Fully linked',
+    repository: 'https://github.com/example/fully-linked',
+    tunnelUrl: 'https://dash.cloudflare.com/example/tunnels/fully-linked'
+  })
+  await createProject(page, {
+    name: 'Missing tunnel',
+    repository: 'https://github.com/example/missing-tunnel'
+  })
+  await createProject(page, {
+    name: 'Missing repository',
+    tunnelUrl: 'https://dash.cloudflare.com/example/tunnels/missing-repo'
+  })
+  await page.reload()
+  await expect(counted(page)).toHaveText('3 projects')
+  await view(page, 'Needs attention').click()
+  await expect(view(page, 'Needs attention')).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  )
+  await expect(counted(page)).toHaveText('2 projects')
+  const headings = page
+    .getByRole('region', { name: 'Projects' })
+    .getByRole('heading', { level: 2 })
+  await expect(headings).toHaveText(['Missing repository', 'Missing tunnel'])
+  await page.screenshot({ path: test.info().outputPath('needs-attention.png') })
+  await expect(
+    page
+      .getByRole('article')
+      .filter({ hasText: 'Missing tunnel' })
+      .getByText('Direct tunnel link needed')
+  ).toBeVisible()
+  await expect(
+    page
+      .getByRole('article')
+      .filter({ hasText: 'Missing repository' })
+      .getByText('Repository not recorded')
+  ).toBeVisible()
+
+  // Filling in the tunnel link takes the project off the list.
+  await page
+    .getByRole('button', { name: 'Edit Missing tunnel', exact: true })
+    .click()
   const editor = page.getByRole('dialog')
-  await editor.getByRole('button', { name: 'Save project' }).click()
-  await expect(editor.getByRole('alert')).toHaveText('Name is required.')
-  await editor.getByLabel('Project name', { exact: true }).fill(name)
-  await editor
-    .getByLabel('GitHub repository URL')
-    .fill('https://github.com/example/shinning-test')
   await editor
     .getByLabel('Cloudflare tunnel URL')
-    .fill('https://dash.cloudflare.com/test-account/tunnels/test-tunnel')
-  await editor.getByRole('button', { name: 'Add hostname' }).click()
-  await editor
-    .getByLabel('Hostname 1', { exact: true })
-    .fill('https://invalid.example/path')
-  await editor.getByRole('button', { name: 'Save project' }).click()
-  await expect(editor.getByRole('alert')).toContainText('Enter a hostname')
-  await editor
-    .getByLabel('Hostname 1', { exact: true })
-    .fill('browser.example.test')
-  await editor.getByRole('button', { name: 'Add helpful link' }).click()
-  await editor.getByLabel('Link label 1', { exact: true }).fill('Service logs')
-  await editor
-    .getByLabel('Link URL 1', { exact: true })
-    .fill('https://logs.example.test')
-  await editor.getByRole('heading').scrollIntoViewIfNeeded()
-  await page.screenshot({ path: info.outputPath('project-editor.png') })
+    .fill('https://dash.cloudflare.com/example/tunnels/now-linked')
   await editor.getByRole('button', { name: 'Save project' }).click()
   await expect(editor).not.toBeVisible()
-  await page.reload()
-  await page.getByRole('searchbox').fill(name)
-  let card = page
-    .getByRole('article')
-    .filter({ has: page.getByRole('heading', { name, exact: true }) })
-  await expect(
-    card.getByRole('link', { name: 'browser.example.test', exact: true })
-  ).toBeVisible()
-  await expect(
-    card.getByRole('link', { name: 'Service logs' })
-  ).toHaveAttribute('href', 'https://logs.example.test')
-  await card.getByRole('button', { name: `Edit ${name}`, exact: true }).click()
-  await editor
-    .getByLabel('Project name', { exact: true })
-    .fill(name + ' updated')
-  await editor
-    .getByLabel('Hostname 1', { exact: true })
-    .fill('updated.example.test')
-  await editor.getByRole('button', { name: 'Save project' }).click()
-  await expect(editor).not.toBeVisible()
-  await page.reload()
-  await page.getByRole('searchbox').fill(name)
-  card = page.getByRole('article').filter({
-    has: page.getByRole('heading', { name: name + ' updated', exact: true })
-  })
-  await expect(
-    card.getByRole('link', { name: 'updated.example.test', exact: true })
-  ).toBeVisible()
-  await expect(
-    card.getByRole('link', { name: 'Cloudflare tunnel' })
-  ).toHaveAttribute(
-    'href',
-    'https://dash.cloudflare.com/test-account/tunnels/test-tunnel'
-  )
-  await page.screenshot({
-    path: info.outputPath('saved-project.png'),
-    fullPage: true
-  })
-  await card
-    .getByRole('button', { name: `Edit ${name} updated`, exact: true })
-    .click()
-  await editor
-    .getByRole('button', { name: 'Delete project', exact: true })
-    .click()
-  await editor.getByRole('button', { name: 'Keep project' }).click()
-  await expect(
-    editor.getByRole('button', { name: 'Confirm deletion' })
-  ).toHaveCount(0)
-  await editor
-    .getByRole('button', { name: 'Delete project', exact: true })
-    .click()
-  await editor.getByRole('button', { name: 'Confirm deletion' }).click()
-  await expect(editor).not.toBeVisible()
-  await page.reload()
-  await page.getByRole('searchbox').fill(name)
-  await expect(page.getByRole('heading', { name: 'No matches' })).toBeVisible()
-  await page.screenshot({
-    path: info.outputPath('deleted-project.png'),
-    fullPage: true
-  })
+  await expect(counted(page)).toHaveText('1 project')
+  await expect(headings).toHaveText(['Missing repository'])
+  await view(page, 'Projects').click()
+  await expect(counted(page)).toHaveText('3 projects')
 })
 
-test('profile updates persist and password and passkey controls are available', async ({
+test('download exports every saved project as JSON, whatever the filters', async ({
   page
-}, info) => {
-  await page.goto('/profile')
-  await expect(
-    page.getByRole('heading', { name: 'Your profile' })
-  ).toBeVisible()
-  const displayName = page.getByLabel('Display name', { exact: true })
-  await expect(displayName).toBeVisible()
-  await displayName.fill(`Shinning ${info.project.name} tester`)
-  await page.getByRole('button', { name: 'Save changes', exact: true }).click()
-  await expect(
-    page.getByText('Profile updated successfully', { exact: false })
-  ).toBeVisible()
-  await page.reload()
-  await expect(displayName).toHaveValue(`Shinning ${info.project.name} tester`)
-  await expect(
-    page.getByRole('button', { name: 'Sign out', exact: true })
-  ).toBeVisible()
-  await expect(
-    page.getByRole('button', { name: 'Add passkey', exact: false })
-  ).toBeVisible()
+}) => {
+  await importStarter(page)
+  await page.getByRole('searchbox', { name: 'Search directory' }).fill('sticky')
+  await page.getByLabel('Category', { exact: true }).selectOption('app')
+  await expect(counted(page)).toHaveText('1 project')
   await page.screenshot({
-    path: info.outputPath('profile.png'),
-    fullPage: true
+    path: test.info().outputPath('filtered-download.png')
+  })
+  const event = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download inventory' }).click()
+  const exported = await downloaded(await event)
+  const saved = await withDatabase((sql) =>
+    ownerProjects(sql, accounts.owner.email)
+  )
+  expect(exported.map((p) => p.name).sort()).toEqual(
+    saved.map((p) => p.name).sort()
+  )
+  expect(exported).toHaveLength(6)
+  expect(exported.reduce((n, p) => n + p.domains.length, 0)).toBe(16)
+  for (const p of exported) expect(p).not.toHaveProperty('ownerId')
+})
+
+test.describe('when the database is briefly unavailable', () => {
+  // Makes the real project table unreachable, so the server's own error
+  // handling is under test, then puts it back whatever happens.
+  const takeOffline = () =>
+    withDatabase((sql) => sql`ALTER TABLE project RENAME TO project_offline`)
+  const restore = () =>
+    withDatabase(
+      (sql) => sql`DO $$ BEGIN
+        IF to_regclass('public.project_offline') IS NOT NULL THEN
+          ALTER TABLE project_offline RENAME TO project;
+        END IF;
+      END $$`
+    )
+  test.afterEach(restore)
+
+  test('loading and saving show an error, keep your draft, and recover on retry', async ({
+    page
+  }, info) => {
+    await page.goto('/')
+    await createProject(page, { name: 'Resilient project' })
+    await page.reload()
+    await expect(counted(page)).toHaveText('1 project')
+
+    // Saving fails: the editor stays open with the change.
+    await page
+      .getByRole('button', { name: 'Edit Resilient project', exact: true })
+      .click()
+    const editor = page.getByRole('dialog')
+    await editor
+      .getByLabel('Project name', { exact: true })
+      .fill('Resilient project, edited')
+    await takeOffline()
+    await editor.getByRole('button', { name: 'Save project' }).click()
+    await expect(editor.getByRole('alert')).toContainText('Please try again')
+    await expect(
+      editor.getByLabel('Project name', { exact: true })
+    ).toHaveValue('Resilient project, edited')
+    await page.screenshot({ path: info.outputPath('save-failed.png') })
+
+    // Retrying once it's back saves the draft.
+    await restore()
+    await editor.getByRole('button', { name: 'Save project' }).click()
+    await expect(editor).not.toBeVisible()
+    await expect(
+      page.getByRole('heading', {
+        name: 'Resilient project, edited',
+        exact: true
+      })
+    ).toBeVisible()
+
+    // Loading fails: the inventory says so, and Reload inventory recovers.
+    await takeOffline()
+    await page.reload()
+    await expect(page.getByRole('alert')).toContainText('Please try again')
+    await expect(
+      page.getByRole('button', { name: 'Add project', exact: true })
+    ).toBeDisabled()
+    await page.screenshot({ path: info.outputPath('load-failed.png') })
+    await restore()
+    await page.getByRole('button', { name: 'Reload inventory' }).click()
+    await expect(counted(page)).toHaveText('1 project')
+    await expect(page.getByRole('alert')).toHaveCount(0)
+    await expect(
+      page.getByRole('heading', {
+        name: 'Resilient project, edited',
+        exact: true
+      })
+    ).toBeVisible()
   })
 })

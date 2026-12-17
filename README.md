@@ -29,7 +29,7 @@ bun run typecheck
 bun run lint
 bun run format:check
 bun run test
-bunx --no-install playwright install chromium
+bunx --no-install playwright install chromium webkit
 bun run test:e2e
 bun run build
 ```
@@ -37,10 +37,32 @@ bun run build
 `test` and `test:e2e` create and remove a disposable Postgres cluster. Homebrew
 Postgres (`initdb`, `pg_ctl`) must be on PATH. They never use `.env`'s database:
 `E2E_DATABASE_URL`, if supplied, must name a local disposable `shinning_e2e*`
-database. Test users have random credentials; email delivery is replaced at the
-auth factory boundary in integration tests. Browser tests sign in through the
-real password form and use a production build. No test authentication route is
-included. Successful and failed screenshots live in ignored `artifacts/e2e/`.
+database.
+
+- **`bun run test`** runs the Bun suites in `server/` and `client/` through
+  `scripts/bun-suite.ts`. It fails on any failed or skipped test, on fewer
+  tests than each suite's minimum, and on a test file no runner picks up. The
+  database tests use the real Better Auth instance and handlers; only the email
+  senders are replaced, so tests can read the codes and links.
+- **`bun run test:e2e`** runs those, builds, then runs Playwright against the
+  production server in desktop, mobile and WebKit iPhone projects. Pass
+  `--browser-only` to skip the Bun suites; extra arguments go to Playwright.
+  An unfiltered run must also pass `e2e/check-results.ts`: no failed, skipped
+  or flaky tests, and at least its minimum count.
+- Accounts are throwaway, with random addresses and passwords. Browser tests
+  sign in through the real forms; there is no test authentication route.
+  Email goes to a local stand-in for Brevo's API (`e2e/brevo.ts`, through
+  `BREVO_API_URL`), so email-code, magic-link and password-reset journeys run
+  in the browser and nothing is mailed.
+- Raise the minimums in `scripts/bun-suite.ts` and `e2e/check-results.ts` when
+  adding tests. ESLint refuses committed `.only`, `.skip`, `.todo` and
+  `.fixme` in test files.
+- Screenshots, the HTML report and JUnit results live in ignored `artifacts/`;
+  CI uploads them as `test-evidence`.
+
+Not covered automatically: real email delivery through Brevo, passkeys on a
+device, Cloudflare and HTTPS-only cookie behaviour, and iOS Safari itself (the
+iPhone project runs WebKit).
 
 ## Database
 
@@ -91,6 +113,7 @@ no Cloudflare/GitHub API synchronization is configured. Starter content lives in
 | `BETTER_AUTH_URL`        | yes      | Must equal APP_ORIGIN                                          |
 | `BETTER_AUTH_SECRET`     | yes      | Stable random secret, at least 32 characters                   |
 | `BREVO_API_KEY`          | yes      | Transactional email, runtime only                              |
+| `BREVO_API_URL`          | no       | Defaults to Brevo's API; tests point it at a local stand-in    |
 | `AUTH_EMAIL_FROM`        | yes      | Sender on a domain authenticated in Brevo                      |
 | `AUTH_EMAIL_DAILY_LIMIT` | yes      | Daily budget, normally 40                                      |
 | `AUTH_ALLOWED_EMAILS`    | yes      | Nonempty comma-separated verified-email allowlist              |
