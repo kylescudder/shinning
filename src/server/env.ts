@@ -2,11 +2,16 @@ import { z } from 'zod'
 const database = z.object({
   DATABASE_URL: z
     .url()
-    .refine((v) => ['postgres:', 'postgresql:'].includes(new URL(v).protocol))
+    .refine(
+      (v) =>
+        URL.canParse(v) &&
+        ['postgres:', 'postgresql:'].includes(new URL(v).protocol)
+    )
 })
 const origin = z
   .url()
   .refine((v) => {
+    if (!URL.canParse(v)) return false
     const u = new URL(v)
     return (
       ['http:', 'https:'].includes(u.protocol) &&

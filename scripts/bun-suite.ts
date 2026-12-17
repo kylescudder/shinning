@@ -11,9 +11,9 @@ import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 
 const SUITES: Record<string, { paths: string[]; minimum: number }> = {
   // Handlers, auth and database integration (needs TEST_DATABASE_URL).
-  server: { paths: ['./server'], minimum: 30 },
+  server: { paths: ['./server'], minimum: 32 },
   // Browser-side helpers.
-  client: { paths: ['./client'], minimum: 1 }
+  client: { paths: ['./client'], minimum: 5 }
 }
 // Run by Playwright through e2e/run.ts, and checked by e2e/check-results.ts.
 const ELSEWHERE = ['e2e']

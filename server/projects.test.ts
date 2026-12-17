@@ -100,3 +100,47 @@ test('unknown routes are not found', async () => {
   expect((await handle(request('GET', '/some-id'))).status).toBe(404)
   expect((await handle(request('POST', '/some-id', '{}'))).status).toBe(404)
 })
+
+test('a database failure is reported without detail, as a load or a save', async () => {
+  const broken = createProjectHandler(
+    new Proxy(
+      {},
+      {
+        get() {
+          throw new Error('relation "project" does not exist')
+        }
+      }
+    ) as never,
+    {
+      origin,
+      allowedEmails: [owner.email],
+      getSession: async () => ({ user: owner })
+    }
+  )
+  const load = await broken(request())
+  expect(load.status).toBe(500)
+  expect(await load.json()).toEqual({
+    error: 'Unable to load your projects. Please try again.'
+  })
+  const save = await broken(
+    request(
+      'POST',
+      '',
+      JSON.stringify({
+        name: 'x',
+        description: '',
+        category: 'app',
+        repository: null,
+        tunnelUrl: null,
+        hosting: '',
+        notes: '',
+        resources: [],
+        domains: []
+      })
+    )
+  )
+  expect(save.status).toBe(500)
+  expect(await save.json()).toEqual({
+    error: 'Unable to save the inventory. Please try again.'
+  })
+})

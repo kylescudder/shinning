@@ -9,37 +9,12 @@ import {
 import { useNavigate } from '@tanstack/react-router'
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import { projectInput, type Project, type ProjectInput } from '@/lib/project'
+import { api, ApiError } from '@/lib/api'
 const UserMenu = lazy(() =>
   import('./BetterAuthUserMenu').then((m) => ({
     default: m.BetterAuthUserMenu
   }))
 )
-class ApiError extends Error {
-  constructor(
-    public status: number,
-    message: string
-  ) {
-    super(message)
-  }
-}
-async function api<T>(
-  path = '/api/projects',
-  method = 'GET',
-  data?: unknown
-): Promise<T> {
-  const response = await fetch(path, {
-    method,
-    headers: data ? { 'Content-Type': 'application/json' } : undefined,
-    body: data ? JSON.stringify(data) : undefined
-  })
-  const body = await response.json()
-  if (!response.ok)
-    throw new ApiError(
-      response.status,
-      body.error ?? 'Unable to load your projects.'
-    )
-  return body
-}
 const blank: ProjectInput = {
   name: '',
   description: '',
@@ -440,6 +415,7 @@ function ProjectEditor({
   saved: (message: string) => Promise<void>
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const nameInput = useRef<HTMLInputElement>(null)
   const [draft, setDraft] = useState<ProjectInput>(() =>
     project
       ? {
@@ -461,6 +437,8 @@ function ProjectEditor({
   useEffect(() => {
     const d = dialog.current!
     d.showModal()
+    // showModal() focuses the first control (Close); start on the name.
+    nameInput.current?.focus()
     return () => d.close()
   }, [])
   function field<K extends keyof ProjectInput>(key: K, value: ProjectInput[K]) {
@@ -532,7 +510,7 @@ function ProjectEditor({
           <label>
             Project name
             <input
-              autoFocus
+              ref={nameInput}
               value={draft.name}
               onChange={(e) => field('name', e.target.value)}
               maxLength={120}
