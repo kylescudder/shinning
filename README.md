@@ -77,7 +77,7 @@ Version checks refuse stale edits rather than overwriting another tab's work.
 
 ## Deployment
 
-Pull requests run **Check** (typecheck, lint, formatting, integration and browser
+Pull requests run **CI** (typecheck, lint, formatting, integration and browser
 tests). Every push to `main` runs **Release**: the same checks, then a
 multi-platform image published to `ghcr.io/kylescudder/shinning` with an attested
 digest and the commit baked in as its revision. Herman's deploy-core pulls that
