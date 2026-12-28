@@ -89,10 +89,20 @@ export function Directory() {
       void navigate({ href: '/auth/sign-in', replace: true })
   }, [query.error, navigate])
   const starter = useMutation({
-    mutationFn: () => api('/api/projects/import', 'POST', {}),
-    onSuccess: async () => {
+    mutationFn: () =>
+      api<{ added: number; refreshed: number }>(
+        '/api/projects/import',
+        'POST',
+        {}
+      ),
+    onSuccess: async ({ added, refreshed }) => {
       await client.invalidateQueries({ queryKey: ['projects'] })
-      setNotice('Starter inventory imported.')
+      const plural = (n: number) => `${n} ${n === 1 ? 'project' : 'projects'}`
+      setNotice(
+        added || refreshed
+          ? `Starter inventory imported: ${plural(added)} added, ${plural(refreshed)} refreshed.`
+          : 'Starter inventory is already up to date. Edited projects were left alone.'
+      )
     }
   })
   const projects = query.data ?? []
@@ -254,10 +264,27 @@ export function Directory() {
               ? 'Loading inventory…'
               : `${count} ${view === 'domains' ? (count === 1 ? 'hostname' : 'hostnames') : count === 1 ? 'project' : 'projects'}`}
           </p>
-          <button className='text-button' onClick={() => void query.refetch()}>
-            Reload inventory
-          </button>
+          <span className='results-actions'>
+            {projects.length > 0 && (
+              <button
+                className='text-button'
+                disabled={starter.isPending}
+                onClick={() => starter.mutate()}
+              >
+                {starter.isPending ? 'Importing…' : 'Import starter inventory'}
+              </button>
+            )}
+            <button
+              className='text-button'
+              onClick={() => void query.refetch()}
+            >
+              Reload inventory
+            </button>
+          </span>
         </div>
+        {projects.length > 0 && starter.error && (
+          <p role='alert'>{starter.error.message}</p>
+        )}
         {query.error && (
           <div className='error-panel' role='alert'>
             <p>{query.error.message}</p>
@@ -276,8 +303,8 @@ export function Directory() {
           <section className='empty'>
             <h2>Give your sites a home.</h2>
             <p>
-              Add your first project, or start with the six projects and sixteen
-              hostnames from your Cloudflare screenshot.
+              Add your first project, or start with every project and hostname
+              routed through Herman and Cloudflare.
             </p>
             <button
               className='quiet-button'

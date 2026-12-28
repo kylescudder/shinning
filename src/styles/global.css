@@ -399,6 +399,12 @@ select {
   font-weight: 600;
   color: var(--ink-soft);
 }
+.results-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px 18px;
+}
 .project-list {
   display: grid;
   gap: 20px;

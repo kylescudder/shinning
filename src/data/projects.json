@@ -2,8 +2,8 @@
   {
     "id": "balm",
     "name": "Balm",
-    "category": "website",
-    "description": "Website and authentication services for Balm.",
+    "category": "app",
+    "description": "Jira, with room to think: website and authentication service.",
     "repository": "https://github.com/kylescudder/balm",
     "hosting": "Herman",
     "tunnelUrl": null,
@@ -29,13 +29,13 @@
         "purpose": "Deployment"
       }
     ],
-    "notes": "Starter inventory from the supplied Cloudflare screenshot. Not a complete route export."
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026). api.getbalm.app and powersync.getbalm.app still point at the old Hetzner server."
   },
   {
     "id": "deadwax",
     "name": "Deadwax Club",
     "category": "app",
-    "description": "Website, authentication, sync and deployment services.",
+    "description": "Offline-first iOS app for vinyl collections, with its website, auth API and sync.",
     "repository": "https://github.com/kylescudder/deadwaxclub",
     "hosting": "Herman",
     "tunnelUrl": null,
@@ -43,6 +43,10 @@
       {
         "hostname": "deadwaxclub.app",
         "purpose": "Website"
+      },
+      {
+        "hostname": "www.deadwaxclub.app",
+        "purpose": "Alias"
       },
       {
         "hostname": "auth.deadwaxclub.app",
@@ -55,15 +59,19 @@
       {
         "hostname": "deploy-api.deadwaxclub.app",
         "purpose": "Deployment"
+      },
+      {
+        "hostname": "deploy-site.deadwaxclub.app",
+        "purpose": "Deployment"
       }
     ],
-    "notes": "Starter inventory from the supplied Cloudflare screenshot. Not a complete route export. Website roots for Diald and Deadwax are also recorded in their local project documentation."
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026). api.deadwaxclub.app and powersync.deadwaxclub.app still point at the old Hetzner server."
   },
   {
     "id": "diald",
     "name": "Diald",
     "category": "app",
-    "description": "Website and sync services for Diald.",
+    "description": "Offline-first iOS coffee journal, with its website, auth API and sync.",
     "repository": "https://github.com/kylescudder/dialdclub",
     "hosting": "Herman",
     "tunnelUrl": null,
@@ -73,66 +81,622 @@
         "purpose": "Website"
       },
       {
+        "hostname": "www.diald.club",
+        "purpose": "Alias"
+      },
+      {
+        "hostname": "auth.diald.club",
+        "purpose": "Authentication"
+      },
+      {
         "hostname": "sync.diald.club",
         "purpose": "Sync"
+      },
+      {
+        "hostname": "deploy-dialdclub.kylescudder.co.uk",
+        "purpose": "Deployment"
+      },
+      {
+        "hostname": "deploy-diald-api.kylescudder.co.uk",
+        "purpose": "Deployment"
       }
     ],
-    "notes": "Starter inventory from the supplied Cloudflare screenshot. Not a complete route export. Website roots for Diald and Deadwax are also recorded in their local project documentation."
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026). api.diald.club and powersync.diald.club still point at the old Hetzner server."
+  },
+  {
+    "id": "moss",
+    "name": "Moss",
+    "category": "app",
+    "description": "Native iOS travel app for trips, itineraries and places, with its website, auth API and sync.",
+    "repository": "https://github.com/kylescudder/moss",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "growmoss.app",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "www.growmoss.app",
+        "purpose": "Alias"
+      },
+      {
+        "hostname": "auth.growmoss.app",
+        "purpose": "Authentication"
+      },
+      {
+        "hostname": "sync.growmoss.app",
+        "purpose": "Sync"
+      },
+      {
+        "hostname": "deploy.growmoss.app",
+        "purpose": "Deployment"
+      },
+      {
+        "hostname": "deploy-api.growmoss.app",
+        "purpose": "Deployment"
+      },
+      {
+        "hostname": "moss.kylescudder.co.uk",
+        "purpose": "Alias"
+      },
+      {
+        "hostname": "moss-api.kylescudder.co.uk",
+        "purpose": "API"
+      },
+      {
+        "hostname": "moss-sync.kylescudder.co.uk",
+        "purpose": "Sync"
+      },
+      {
+        "hostname": "deploy-moss.kylescudder.co.uk",
+        "purpose": "Deployment"
+      },
+      {
+        "hostname": "deploy-moss-api.kylescudder.co.uk",
+        "purpose": "Deployment"
+      }
+    ],
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026). www.growmoss.app and moss.kylescudder.co.uk redirect to growmoss.app; moss-api and moss-sync are older names that still work."
   },
   {
     "id": "sticky",
     "name": "Sticky",
     "category": "app",
-    "description": "Two known hostnames; repository and purpose need confirmation.",
+    "description": "Self-hosted LaraPaper server for the TRMNL e-ink display.",
     "repository": null,
     "hosting": "Herman",
     "tunnelUrl": null,
     "domains": [
       {
-        "hostname": "sticky.kylescudder.co.uk",
-        "purpose": "Service"
-      },
-      {
         "hostname": "sticky.thescudders.org",
-        "purpose": "Service"
+        "purpose": "Website"
       }
     ],
-    "notes": "Starter inventory from the supplied Cloudflare screenshot. Not a complete route export."
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026). Runs the upstream usetrmnl/larapaper image. sticky.kylescudder.co.uk was retired on 6 December 2026."
   },
   {
     "id": "spooktober",
     "name": "Spooktober",
     "category": "website",
-    "description": "Seasonal project hosted through Herman.",
+    "description": "A diary of Spooktober films.",
     "repository": "https://github.com/kylescudder/spooktober",
     "hosting": "Herman",
     "tunnelUrl": null,
     "domains": [
       {
-        "hostname": "spooktober.kylescudder.co.uk",
+        "hostname": "spooktober.thescudders.org",
         "purpose": "Website"
+      },
+      {
+        "hostname": "spooktober.kylescudder.co.uk",
+        "purpose": "Alias"
+      },
+      {
+        "hostname": "deploy.kylescudder.co.uk",
+        "purpose": "Deployment"
       }
     ],
-    "notes": "Starter inventory from the supplied Cloudflare screenshot. Not a complete route export."
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026). spooktober.kylescudder.co.uk redirects to spooktober.thescudders.org. deploy.kylescudder.co.uk only serves the Spooktober deploy hook."
   },
   {
     "id": "infrastructure",
     "name": "Herman infrastructure",
     "category": "infrastructure",
-    "description": "Shared deployment and infrastructure services.",
+    "description": "Shared admin tools on Herman: Portainer and Drizzle Gateway for the shared Postgres.",
     "repository": "https://github.com/kylescudder/deploy-core",
     "hosting": "Herman",
     "tunnelUrl": null,
     "domains": [
       {
-        "hostname": "deploy.kylescudder.co.uk",
-        "purpose": "Deployment"
+        "hostname": "docker.kylescudder.co.uk",
+        "purpose": "Admin"
       },
       {
-        "hostname": "infra-test.kylescudder.co.uk",
-        "purpose": "Testing"
+        "hostname": "db.kylescudder.co.uk",
+        "purpose": "Admin"
       }
     ],
-    "notes": "Starter inventory from the supplied Cloudflare screenshot. Not a complete route export."
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026). Caddy, the tunnel, Postgres and object storage have no public hostnames. infra-test.kylescudder.co.uk was retired on 6 December 2026."
+  },
+  {
+    "id": "kylescudder-site",
+    "name": "Kyle Scudder",
+    "category": "website",
+    "description": "Personal portfolio.",
+    "repository": "https://github.com/kylescudder/kylescudder.co.uk",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "kylescudder.co.uk",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "www.kylescudder.co.uk",
+        "purpose": "Alias"
+      },
+      {
+        "hostname": "deploy-site.kylescudder.co.uk",
+        "purpose": "Deployment"
+      }
+    ],
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026)."
+  },
+  {
+    "id": "cabmate",
+    "name": "Cabmate",
+    "category": "app",
+    "description": "Euro Truck Simulator 2 companion for tracking drives and finding friends on the map.",
+    "repository": "https://github.com/kylescudder/cabmate",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "cabmate.kylescudder.co.uk",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "deploy-cabmate.kylescudder.co.uk",
+        "purpose": "Deployment"
+      }
+    ],
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026)."
+  },
+  {
+    "id": "radio-max",
+    "name": "RadioMax",
+    "category": "app",
+    "description": "Radio broadcaster and public audio stream, built from the Cabmate monorepo.",
+    "repository": "https://github.com/kylescudder/cabmate",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "radio-max.kylescudder.co.uk",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "radio-max-audio.kylescudder.co.uk",
+        "purpose": "Audio stream"
+      },
+      {
+        "hostname": "deploy-radio-max.kylescudder.co.uk",
+        "purpose": "Deployment"
+      }
+    ],
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026). Source lives in cabmate under services/radio-max."
+  },
+  {
+    "id": "postroom",
+    "name": "Postroom",
+    "category": "app",
+    "description": "Generic email rules, inbox previews and durable run history.",
+    "repository": "https://github.com/kylescudder/postroom",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "postroom.kylescudder.co.uk",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "deploy-postroom.kylescudder.co.uk",
+        "purpose": "Deployment"
+      }
+    ],
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026)."
+  },
+  {
+    "id": "the-date-pot",
+    "name": "The Date Pot",
+    "category": "app",
+    "description": "Films to watch, places to eat, things to do and coffee shops to rate.",
+    "repository": "https://github.com/kylescudder/the-date-pot",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "thedatepot.co.uk",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "www.thedatepot.co.uk",
+        "purpose": "Alias"
+      },
+      {
+        "hostname": "deploy-the-date-pot.kylescudder.co.uk",
+        "purpose": "Deployment"
+      }
+    ],
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026). www.thedatepot.co.uk has a DNS record but no Caddy route or tunnel rule, so it currently returns 404."
+  },
+  {
+    "id": "wedding-picture-uploader",
+    "name": "Wedding Picture Uploader",
+    "category": "app",
+    "description": "A place for sharing special moments from the big day.",
+    "repository": "https://github.com/kylescudder/wedding-picture-uploader",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "photos.thescudders.org",
+        "purpose": "Website"
+      }
+    ],
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026)."
+  },
+  {
+    "id": "recipe-saver",
+    "name": "Recipe Saver",
+    "category": "app",
+    "description": "Recipes, so there's no need for a massive list of open tabs.",
+    "repository": "https://github.com/kylescudder/recipe-saver",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "recipes.kylescudder.co.uk",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "deploy-recipe-saver.kylescudder.co.uk",
+        "purpose": "Deployment"
+      }
+    ],
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026)."
+  },
+  {
+    "id": "thursday-office-tracker",
+    "name": "Thursday Office Tracker",
+    "category": "app",
+    "description": "Coordinate Thursday office attendance by sharing weekly plans.",
+    "repository": "https://github.com/kylescudder/thursday-office-tracker",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "office.kylescudder.co.uk",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "deploy-office.kylescudder.co.uk",
+        "purpose": "Deployment"
+      }
+    ],
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026)."
+  },
+  {
+    "id": "suggestions",
+    "name": "Suggestions",
+    "category": "app",
+    "description": "Workplace suggestion box with an admin dashboard.",
+    "repository": "https://github.com/kylescudder/suggestions",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "suggestions.kylescudder.co.uk",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "deploy-suggestions.kylescudder.co.uk",
+        "purpose": "Deployment"
+      }
+    ],
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026)."
+  },
+  {
+    "id": "big-day-planner",
+    "name": "Big Day Planner",
+    "category": "app",
+    "description": "Wedding RSVP and planning.",
+    "repository": "https://github.com/kylescudder/big-day-planner",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "rsvp.thescudders.org",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "deploy-bigday.kylescudder.co.uk",
+        "purpose": "Deployment"
+      }
+    ],
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026)."
+  },
+  {
+    "id": "days-left",
+    "name": "Days Left",
+    "category": "website",
+    "description": "How many days left?",
+    "repository": "https://github.com/kylescudder/days-left",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "days-left.kylescudder.co.uk",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "deploy-days-left.kylescudder.co.uk",
+        "purpose": "Deployment"
+      }
+    ],
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026)."
+  },
+  {
+    "id": "jaiscudderplumbing",
+    "name": "Jai Scudder Plumbing",
+    "category": "website",
+    "description": "Website for Jai Scudder Plumbing.",
+    "repository": "https://github.com/kylescudder/jaiscudderplumbing",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "jaiscudderplumbing.co.uk",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "www.jaiscudderplumbing.co.uk",
+        "purpose": "Alias"
+      },
+      {
+        "hostname": "jaiscudderplumbing.kylescudder.co.uk",
+        "purpose": "Alias"
+      },
+      {
+        "hostname": "deploy-jaiscudderplumbing.kylescudder.co.uk",
+        "purpose": "Deployment"
+      }
+    ],
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026). Mail hostnames on the zone are handled by Namecheap Private Email."
+  },
+  {
+    "id": "theme-generator",
+    "name": "Theme Generator",
+    "category": "app",
+    "description": "Create and preview mpro5 colour themes, then export them as JSON.",
+    "repository": "https://github.com/kylescudder/theme-generator",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "theme.kylescudder.co.uk",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "deploy-theme.kylescudder.co.uk",
+        "purpose": "Deployment"
+      }
+    ],
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026)."
+  },
+  {
+    "id": "shinning",
+    "name": "Shinning",
+    "category": "app",
+    "description": "Private project, domain and infrastructure directory.",
+    "repository": "https://github.com/kylescudder/shinning",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "shinning.kylescudder.co.uk",
+        "purpose": "Website"
+      }
+    ],
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026). deploy-shinning.kylescudder.co.uk is planned but has no DNS record or route yet."
+  },
+  {
+    "id": "paddock",
+    "name": "Paddock",
+    "category": "app",
+    "description": "Self-hosted Formula 1 artwork library with calendar-aware session thumbnails.",
+    "repository": "https://github.com/kylescudder/paddock",
+    "hosting": "Herman",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "paddock.thescudders.org",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "deploy-paddock.thescudders.org",
+        "purpose": "Deployment"
+      }
+    ],
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026)."
+  },
+  {
+    "id": "media-stack",
+    "name": "Media stack",
+    "category": "infrastructure",
+    "description": "Emby and the *arr media apps.",
+    "repository": "https://github.com/kylescudder/docker-compose",
+    "hosting": "Forge",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "emby.thescudders.org",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "sonarr.thescudders.org",
+        "purpose": "Admin"
+      },
+      {
+        "hostname": "radarr.thescudders.org",
+        "purpose": "Admin"
+      },
+      {
+        "hostname": "prowlarr.thescudders.org",
+        "purpose": "Admin"
+      },
+      {
+        "hostname": "bazarr.thescudders.org",
+        "purpose": "Admin"
+      },
+      {
+        "hostname": "readarr.thescudders.org",
+        "purpose": "Admin"
+      },
+      {
+        "hostname": "lidarr.thescudders.org",
+        "purpose": "Admin"
+      },
+      {
+        "hostname": "qbittorrent.thescudders.org",
+        "purpose": "Admin"
+      },
+      {
+        "hostname": "sabnzbd.thescudders.org",
+        "purpose": "Admin"
+      },
+      {
+        "hostname": "portainer.thescudders.org",
+        "purpose": "Admin"
+      },
+      {
+        "hostname": "dozzle.thescudders.org",
+        "purpose": "Admin"
+      },
+      {
+        "hostname": "trailarr.thescudders.org",
+        "purpose": "Admin"
+      }
+    ],
+    "notes": "Routed through the forge-udms Cloudflare tunnel, not Herman (checked 28 December 2026). Defined in docker-compose under udms."
+  },
+  {
+    "id": "listarr",
+    "name": "Listarr",
+    "category": "app",
+    "description": "Search TMDB, build a movie programme and create Radarr import lists.",
+    "repository": "https://github.com/kylescudder/listarr",
+    "hosting": "Forge",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "listarr.thescudders.org",
+        "purpose": "Website"
+      }
+    ],
+    "notes": "Routed through the forge-udms Cloudflare tunnel, not Herman (checked 28 December 2026)."
+  },
+  {
+    "id": "postarr",
+    "name": "Postarr",
+    "category": "app",
+    "description": "Portrait cinema display for whatever is playing on Emby.",
+    "repository": "https://github.com/kylescudder/postarr",
+    "hosting": "Forge",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "postarr.thescudders.org",
+        "purpose": "Website"
+      }
+    ],
+    "notes": "Routed through the forge-udms Cloudflare tunnel, not Herman (checked 28 December 2026)."
+  },
+  {
+    "id": "sortarr",
+    "name": "Sortarr",
+    "category": "app",
+    "description": "Radarr backlog browser listing missing films shortest first.",
+    "repository": "https://github.com/kylescudder/sortarr",
+    "hosting": "Forge",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "sortarr.thescudders.org",
+        "purpose": "Website"
+      }
+    ],
+    "notes": "Routed through the forge-udms Cloudflare tunnel, not Herman (checked 28 December 2026)."
+  },
+  {
+    "id": "trackarr",
+    "name": "Trackarr",
+    "category": "app",
+    "description": "Emby watch history drawn as a timeline.",
+    "repository": "https://github.com/kylescudder/trackarr",
+    "hosting": "Forge",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "trackarr.thescudders.org",
+        "purpose": "Website"
+      }
+    ],
+    "notes": "Routed through the forge-udms Cloudflare tunnel, not Herman (checked 28 December 2026)."
+  },
+  {
+    "id": "external",
+    "name": "Hosted elsewhere",
+    "category": "website",
+    "description": "kylescudder.co.uk subdomains on Netlify, Azure Static Web Apps or the old Hetzner server.",
+    "repository": null,
+    "hosting": "Netlify, Azure and Hetzner",
+    "tunnelUrl": null,
+    "domains": [
+      {
+        "hostname": "cupssuck.kylescudder.co.uk",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "itinerary.kylescudder.co.uk",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "jira.kylescudder.co.uk",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "todo.kylescudder.co.uk",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "notes.kylescudder.co.uk",
+        "purpose": "Website"
+      },
+      {
+        "hostname": "studio.deadwaxclub.kylescudder.co.uk",
+        "purpose": "Admin"
+      },
+      {
+        "hostname": "studio.diald.kylescudder.co.uk",
+        "purpose": "Admin"
+      },
+      {
+        "hostname": "studio.moss.kylescudder.co.uk",
+        "purpose": "Admin"
+      }
+    ],
+    "notes": "Cloudflare DNS only; not routed through Herman (checked 28 December 2026). cupssuck, itinerary, jira and todo are on Netlify; notes is on Azure Static Web Apps; the studio hostnames point at the old Hetzner server and may be stale."
   }
 ]

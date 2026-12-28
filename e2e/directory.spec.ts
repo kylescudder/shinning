@@ -55,11 +55,11 @@ test('import starter projects, search hostnames, filter and download inventory',
   await page
     .getByLabel('Category', { exact: true })
     .selectOption('infrastructure')
-  await expect(page.getByRole('status').first()).toHaveText('2 hostnames')
+  await expect(page.getByRole('status').first()).toHaveText('14 hostnames')
   await page.getByRole('searchbox').fill('not-a-known-domain')
   await expect(page.getByRole('heading', { name: 'No matches' })).toBeVisible()
   await page.getByRole('button', { name: 'Reset filters' }).click()
-  await expect(page.getByRole('status').first()).toHaveText('16 hostnames')
+  await expect(page.getByRole('status').first()).toHaveText('91 hostnames')
   const event = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download inventory' }).click()
   const download = await event
@@ -67,7 +67,7 @@ test('import starter projects, search hostnames, filter and download inventory',
   const stream = await download.createReadStream(),
     chunks: Buffer[] = []
   for await (const chunk of stream!) chunks.push(Buffer.from(chunk))
-  expect(JSON.parse(Buffer.concat(chunks).toString())).toHaveLength(6)
+  expect(JSON.parse(Buffer.concat(chunks).toString())).toHaveLength(28)
   await page.getByRole('button', { name: 'Projects', exact: false }).click()
   await expect
     .poll(() =>
