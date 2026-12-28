@@ -46,10 +46,9 @@ test('starter import fills an empty inventory and importing again keeps your edi
   await view(page, 'All hostnames').click()
   await expect(counted(page)).toHaveText('91 hostnames')
   await view(page, 'Projects').click()
-  await page.screenshot({
-    path: info.outputPath('imported.png'),
-    fullPage: true
-  })
+  // Viewport only: the full starter list is taller than the 32,767px limit
+  // for full-page screenshots on phones.
+  await page.screenshot({ path: info.outputPath('imported.png') })
 
   // Rename a starter project, then import again.
   await page.getByRole('button', { name: 'Edit Balm', exact: true }).click()
@@ -132,10 +131,9 @@ test('search finds projects by name and hostname, and filters narrow the hostnam
       )
     )
     .toBe(true)
-  await page.screenshot({
-    path: info.outputPath('directory.png'),
-    fullPage: true
-  })
+  // Viewport only: the full starter list is taller than the 32,767px limit
+  // for full-page screenshots on phones.
+  await page.screenshot({ path: info.outputPath('directory.png') })
 })
 
 test('needs attention lists only projects missing a repository or tunnel link', async ({
