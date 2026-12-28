@@ -99,7 +99,12 @@ export function createProjectHandler(database: typeof db, settings: Settings) {
         )
       }
       if (request.method === 'POST' && tail === 'import') {
-        await database.transaction(async (tx) => {
+        // New starter projects are added. Starter projects still at version 1
+        // (never edited) are refreshed to the current starter data; edited
+        // projects are left alone.
+        const counts = await database.transaction(async (tx) => {
+          let added = 0,
+            refreshed = 0
           for (const item of starter) {
             const { id: _starterId, ...entry } = item
             const parsed = projectInput.parse({ ...entry, resources: [] })
@@ -115,15 +120,27 @@ export function createProjectHandler(database: typeof db, settings: Settings) {
               })
               .onConflictDoNothing()
               .returning({ id: projects.id })
-            if (created && items.length)
+            if (created) added++
+            else {
+              const [untouched] = await tx
+                .update(projects)
+                .set({ ...values, resources: [], updatedAt: new Date() })
+                .where(and(owner, eq(projects.id, id), eq(projects.version, 1)))
+                .returning({ id: projects.id })
+              if (!untouched) continue
+              refreshed++
+              await tx.delete(domains).where(eq(domains.projectId, id))
+            }
+            if (items.length)
               await tx
                 .insert(domains)
                 .values(
                   items.map((d) => ({ ...d, id: randomUUID(), projectId: id }))
                 )
           }
+          return { added, refreshed }
         })
-        return json({ success: true })
+        return json({ success: true, ...counts })
       }
       if (request.method === 'POST' && !tail) {
         const parsed = projectInput.safeParse(await body(request))

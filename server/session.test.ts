@@ -2,6 +2,7 @@ import { afterAll, beforeEach, expect, test } from 'bun:test'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { hashPassword } from 'better-auth/crypto'
 import { account, origin, removeAccounts, sql } from './support'
+import starter from '../src/data/projects.json'
 
 const created: string[] = []
 beforeEach(async () => {
@@ -111,7 +112,9 @@ test('another account cannot change, delete or import over your projects, even w
   expect(
     (await intruder.inventory(theirs.cookie, 'POST', '/import', {})).status
   ).toBe(200)
-  expect(await (await intruder.inventory(theirs.cookie)).json()).toHaveLength(6)
+  expect(await (await intruder.inventory(theirs.cookie)).json()).toHaveLength(
+    starter.length
+  )
 
   const [record] = await (await owner.inventory(mine.cookie)).json()
   expect(record).toMatchObject({

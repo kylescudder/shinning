@@ -97,12 +97,15 @@ hostnames. The hostname view lists project and purpose; Needs attention lists
 missing repository or tunnel links. **Download inventory** exports current
 saved records, regardless of active filters.
 
-The first-run **Import starter inventory** button imports six project groups and
-sixteen hostnames from the supplied Cloudflare screenshot and local project
-identities. Import is repeatable and preserves existing entries. It is not a
-complete Cloudflare import or live health check. Unknown links remain explicit;
-no Cloudflare/GitHub API synchronization is configured. Starter content lives in
-`src/data/projects.json`; ongoing changes are saved in Postgres through the UI.
+**Import starter inventory** loads 28 projects and 91 hostnames from
+`src/data/projects.json`. The list was taken on 28 December 2026 from Herman's
+Caddy routes, the `herman` and `forge-udms` Cloudflare tunnels and Cloudflare
+DNS. It includes the Forge media stack and the subdomains hosted elsewhere,
+each with its real host. The button is on the empty directory and next to
+**Reload inventory**. Importing again adds missing starter projects and
+refreshes starter projects that were never edited (still version 1). Edited
+projects are left alone. This is a snapshot, not a live sync: refresh the file
+when routes change. Ongoing changes are saved in Postgres through the UI.
 
 ## Runtime configuration
 

@@ -5,7 +5,6 @@ import {
   accounts,
   createProject,
   ownerProjects,
-  sameSite,
   withDatabase
 } from './fixtures'
 
@@ -23,8 +22,10 @@ async function importStarter(page: Page) {
   ).toBeVisible()
   await expect(counted(page)).toHaveText('0 projects')
   await page.getByRole('button', { name: 'Import starter inventory' }).click()
-  await expect(page.getByText('Starter inventory imported.')).toBeVisible()
-  await expect(counted(page)).toHaveText('6 projects')
+  await expect(
+    page.getByText('Starter inventory imported: 28 projects added')
+  ).toBeVisible()
+  await expect(counted(page)).toHaveText('28 projects')
 }
 
 async function downloaded(download: Download) {
@@ -43,12 +44,11 @@ test('starter import fills an empty inventory and importing again keeps your edi
 }, info) => {
   await importStarter(page)
   await view(page, 'All hostnames').click()
-  await expect(counted(page)).toHaveText('16 hostnames')
+  await expect(counted(page)).toHaveText('91 hostnames')
   await view(page, 'Projects').click()
-  await page.screenshot({
-    path: info.outputPath('imported.png'),
-    fullPage: true
-  })
+  // Viewport only: the full starter list is taller than the 32,767px limit
+  // for full-page screenshots on phones.
+  await page.screenshot({ path: info.outputPath('imported.png') })
 
   // Rename a starter project, then import again.
   await page.getByRole('button', { name: 'Edit Balm', exact: true }).click()
@@ -58,15 +58,15 @@ test('starter import fills an empty inventory and importing again keeps your edi
     .fill('Balm, renamed by me')
   await editor.getByRole('button', { name: 'Save project' }).click()
   await expect(editor).not.toBeVisible()
-  const again = await page.request.post('/api/projects/import', {
-    headers: sameSite,
-    data: {}
-  })
-  expect(again.status()).toBe(200)
+  // The import button stays available once the directory has projects.
+  await page.getByRole('button', { name: 'Import starter inventory' }).click()
+  await expect(
+    page.getByText('0 projects added, 27 projects refreshed')
+  ).toBeVisible()
   await page.reload()
-  await expect(counted(page)).toHaveText('6 projects')
+  await expect(counted(page)).toHaveText('28 projects')
   await view(page, 'All hostnames').click()
-  await expect(counted(page)).toHaveText('16 hostnames')
+  await expect(counted(page)).toHaveText('91 hostnames')
   await view(page, 'Projects').click()
   await expect(
     page.getByRole('heading', { name: 'Balm, renamed by me', exact: true })
@@ -107,23 +107,23 @@ test('search finds projects by name and hostname, and filters narrow the hostnam
   await expect(
     page.getByRole('heading', { name: 'All hostnames', level: 1 })
   ).toBeVisible()
-  await expect(counted(page)).toHaveText('16 hostnames')
+  await expect(counted(page)).toHaveText('91 hostnames')
   await page
     .getByLabel('Category', { exact: true })
     .selectOption('infrastructure')
-  await expect(counted(page)).toHaveText('2 hostnames')
+  await expect(counted(page)).toHaveText('14 hostnames')
   await expect(
     page.getByRole('table').getByRole('row').filter({ hasText: 'Herman' })
   ).toHaveCount(2)
   await search.fill('not-a-known-domain')
   await expect(page.getByRole('heading', { name: 'No matches' })).toBeVisible()
   await page.getByRole('button', { name: 'Reset filters' }).click()
-  await expect(counted(page)).toHaveText('16 hostnames')
+  await expect(counted(page)).toHaveText('91 hostnames')
   await expect(search).toHaveValue('')
   await expect(page.getByLabel('Category', { exact: true })).toHaveValue('all')
 
   await view(page, 'Projects').click()
-  await expect(counted(page)).toHaveText('6 projects')
+  await expect(counted(page)).toHaveText('28 projects')
   await expect
     .poll(() =>
       page.evaluate(
@@ -131,10 +131,9 @@ test('search finds projects by name and hostname, and filters narrow the hostnam
       )
     )
     .toBe(true)
-  await page.screenshot({
-    path: info.outputPath('directory.png'),
-    fullPage: true
-  })
+  // Viewport only: the full starter list is taller than the 32,767px limit
+  // for full-page screenshots on phones.
+  await page.screenshot({ path: info.outputPath('directory.png') })
 })
 
 test('needs attention lists only projects missing a repository or tunnel link', async ({
@@ -215,8 +214,8 @@ test('download exports every saved project as JSON, whatever the filters', async
   expect(exported.map((p) => p.name).sort()).toEqual(
     saved.map((p) => p.name).sort()
   )
-  expect(exported).toHaveLength(6)
-  expect(exported.reduce((n, p) => n + p.domains.length, 0)).toBe(16)
+  expect(exported).toHaveLength(28)
+  expect(exported.reduce((n, p) => n + p.domains.length, 0)).toBe(91)
   for (const p of exported) expect(p).not.toHaveProperty('ownerId')
 })
 

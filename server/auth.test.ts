@@ -8,6 +8,8 @@ import * as schema from '../src/server/schema'
 import { createShinningAuth } from '../src/server/auth-factory'
 import { createProjectHandler } from '../src/server/project-handler'
 import { createProfileHandler } from '../src/server/profile-handler'
+import { projectInput } from '../src/lib/project'
+import starter from '../src/data/projects.json'
 if (!process.env.TEST_DATABASE_URL)
   throw new Error('Use bun run test to provision a disposable database.')
 const sql = postgres(process.env.TEST_DATABASE_URL, {
@@ -274,9 +276,9 @@ test('projects persist through CRUD, enforce ownership and versions, reject unsa
   expect((await req('DELETE', '/' + id, { version: 2 })).status).toBe(200)
   expect(await (await req()).json()).toEqual([])
 })
-test('starter import is repeatable without overwriting edits', async () => {
+test('starter import is repeatable, refreshes untouched projects and keeps edits', async () => {
   const f = fixture(),
-    { cookie } = await f.signIn(),
+    { id: userId, cookie } = await f.signIn(),
     handle = createProjectHandler(db, {
       origin,
       allowedEmails: f.allowed,
@@ -286,50 +288,80 @@ test('starter import is repeatable without overwriting edits', async () => {
     handle(
       new Request(origin + '/api/projects' + tail, {
         method,
-        headers: { origin, cookie },
+        headers: {
+          origin,
+          cookie,
+          ...(data ? { 'content-type': 'application/json' } : {})
+        },
         ...(data ? { body: JSON.stringify(data) } : {})
       })
     )
-  type Imported = {
-    id: string
-    name: string
-    version: number
-    domains: { hostname: string; purpose: string }[]
-  }
-  const hostnames = (projects: Imported[]) =>
-    projects.reduce((n, p) => n + p.domains.length, 0)
-  expect((await request('POST', '/import')).status).toBe(200)
-  const imported: Imported[] = await (await request('GET')).json()
-  expect(imported).toHaveLength(6)
-  expect(hostnames(imported)).toBe(16)
-
-  // Edit one starter project: rename it and keep only one hostname.
-  const balm = imported.find((p) => p.name === 'Balm')!
-  const {
-    id: _id,
-    version,
-    ...fields
-  } = balm as Imported & Record<string, unknown>
-  delete fields.updatedAt
+  const list = async () =>
+    (await (await request('GET')).json()) as {
+      id: string
+      name: string
+      version: number
+      domains: { hostname: string; purpose: string }[]
+    }[]
+  const first = await request('POST', '/import')
+  expect(first.status).toBe(200)
+  expect(await first.json()).toEqual({
+    success: true,
+    added: starter.length,
+    refreshed: 0
+  })
+  const hostnames = starter.reduce((n, p) => n + p.domains.length, 0)
+  const projects = await list()
+  expect(projects).toHaveLength(starter.length)
+  expect(projects.reduce((n, p) => n + p.domains.length, 0)).toBe(hostnames)
+  const balmId = `${userId}-starter-balm`,
+    sticky = projects.find((p) => p.id === `${userId}-starter-sticky`)!
+  // An edited project is never refreshed by later imports.
+  const { id: _starterId, ...stickyInput } = starter.find(
+    (p) => p.id === 'sticky'
+  )!
   expect(
     (
-      await request('PUT', '/' + balm.id, {
-        ...fields,
-        name: 'Balm, edited',
-        domains: [balm.domains[0]],
-        version
+      await request('PUT', '/' + sticky.id, {
+        ...stickyInput,
+        resources: [],
+        name: 'My sticky',
+        version: sticky.version
       })
     ).status
   ).toBe(200)
-
-  expect((await request('POST', '/import')).status).toBe(200)
-  const again: Imported[] = await (await request('GET')).json()
-  expect(again).toHaveLength(6)
-  const edited = again.find((p) => p.id === balm.id)!
-  expect(edited.name).toBe('Balm, edited')
-  expect(edited.domains).toEqual([balm.domains[0]])
-  expect(hostnames(again)).toBe(16 - balm.domains.length + 1)
-  expect(again.some((p) => p.name === 'Balm')).toBe(false)
+  // Simulate an untouched project imported from an older starter list.
+  await sql`DELETE FROM domain WHERE project_id=${balmId}`
+  await sql`INSERT INTO domain (id, project_id, hostname, purpose) VALUES (${randomUUID()}, ${balmId}, 'retired.example.test', 'Website')`
+  await sql`DELETE FROM project WHERE id=${`${userId}-starter-moss`}`
+  const second = await request('POST', '/import')
+  expect(await second.json()).toEqual({
+    success: true,
+    added: 1,
+    refreshed: starter.length - 2
+  })
+  const after = await list()
+  expect(after).toHaveLength(starter.length)
+  const balm = after.find((p) => p.id === balmId)!
+  expect(balm.version).toBe(1)
+  expect(balm.domains.map((d) => d.hostname).sort()).toEqual(
+    starter
+      .find((p) => p.id === 'balm')!
+      .domains.map((d) => d.hostname)
+      .sort()
+  )
+  const kept = after.find((p) => p.id === sticky.id)!
+  expect(kept.name).toBe('My sticky')
+  expect(kept.version).toBe(2)
+})
+test('starter inventory is valid and has unique ids and hostnames', () => {
+  for (const { id: _id, ...item } of starter)
+    expect(
+      projectInput.safeParse({ ...item, resources: [] }).success
+    ).toBeTrue()
+  expect(new Set(starter.map((p) => p.id)).size).toBe(starter.length)
+  const hosts = starter.flatMap((p) => p.domains.map((d) => d.hostname))
+  expect(new Set(hosts).size).toBe(hosts.length)
 })
 test('reset and magic links are single-use and refuse off-site callbacks', async () => {
   const f = fixture(),
