@@ -1,12 +1,19 @@
-// Self-contained e2e run: `bun run test:e2e [playwright args]`.
+// Self-contained test run: `bun run test` (Bun suites) or
+// `bun run test:e2e [playwright args]` (Bun suites, then the browser suite).
 //
 // 1. Starts a throwaway Postgres cluster (initdb in a temp dir, free port),
 //    unless E2E_DATABASE_URL already names a disposable local database.
-// 2. Migrates it and seeds a throwaway, verified password user. The random
+// 2. Migrates it and seeds throwaway, verified password accounts. The random
 //    credentials exist only in this process and the Playwright child.
-// 3. Builds the app, then runs Playwright. playwright.config.ts starts the
-//    production server against the throwaway database on a free port.
-// 4. Stops the cluster and deletes its directory, even on failure.
+// 3. Runs the Bun suites through scripts/bun-suite.ts (skipped with
+//    --browser-only; --integration-only stops after them).
+// 4. Starts a stand-in for Brevo (e2e/brevo.ts) so email-code, magic-link and
+//    password-reset journeys can read their messages; nothing is mailed.
+// 5. Builds the app, then runs Playwright. playwright.config.ts starts the
+//    production server against the throwaway database on a free port. An
+//    unfiltered run must then pass e2e/check-results.ts.
+// 6. Stops the cluster and the stand-in and deletes the cluster's directory,
+//    even on failure.
 //
 // No production data, accounts or secrets are used.
 import { spawn, spawnSync } from 'node:child_process'
@@ -17,11 +24,16 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { hashPassword } from 'better-auth/crypto'
 import postgres from 'postgres'
+import { startFakeBrevo } from './brevo'
 
 // Per-repository settings.
 const DATABASE_NAME = 'shinning_e2e'
 const MIGRATE = ['bun', 'server/migrate.ts']
 const BUILD = ['bun', 'run', 'build']
+// Must match the project names in playwright.config.ts: each gets its own
+// never-signed-in addresses, so first sign-ins really are first.
+const PROJECTS = ['desktop', 'mobile', 'iphone']
+const FLAGS = ['--integration-only', '--browser-only']
 
 const run = (command: string[], env: NodeJS.ProcessEnv = process.env) => {
   const result = spawnSync(command[0], command.slice(1), {
@@ -120,86 +132,131 @@ async function throwawayDatabase() {
   return `postgres://postgres@127.0.0.1:${port}/${DATABASE_NAME}`
 }
 
-async function seedUser(databaseUrl: string) {
-  const email = `e2e-${randomUUID()}@example.test`
-  const password = randomBytes(24).toString('base64url')
-  const userId = randomUUID()
+const address = (role: string) => `e2e-${role}-${randomUUID()}@example.test`
+
+// Password accounts, created directly in the auth tables. Only `outsider` is
+// left off AUTH_ALLOWED_EMAILS: it is verified and has a password, but must
+// never get a session.
+async function seedAccounts(databaseUrl: string) {
   const sql = postgres(databaseUrl, {
     max: 1,
     connect_timeout: 2,
     onnotice: () => {}
   })
+  const accounts: Record<string, { email: string; password: string }> = {}
   try {
     // Reused disposable databases must start a new run's auth budget.
     // Rate limits remain enabled and accumulate normally within the run.
-    await sql`TRUNCATE auth_rate_limit`
-    await sql`INSERT INTO auth_user (id, name, email, email_verified)
-      VALUES (${userId}, 'E2E Tester', ${email}, true)`
-    await sql`INSERT INTO auth_account (id, account_id, provider_id, user_id, password)
-      VALUES (${randomUUID()}, ${userId}, 'credential', ${userId}, ${await hashPassword(password)})`
+    await sql`TRUNCATE auth_rate_limit, auth_email_limit`
+    for (const role of ['owner', 'other', 'outsider']) {
+      const email = address(role)
+      const password = randomBytes(24).toString('base64url')
+      const userId = randomUUID()
+      await sql`INSERT INTO auth_user (id, name, email, email_verified)
+        VALUES (${userId}, 'E2E Tester', ${email}, true)`
+      await sql`INSERT INTO auth_account (id, account_id, provider_id, user_id, password)
+        VALUES (${randomUUID()}, ${userId}, 'credential', ${userId}, ${await hashPassword(password)})`
+      accounts[role] = { email, password }
+    }
   } finally {
     await sql.end()
   }
-  return { email, password }
+  // Allowlisted addresses with no account yet, per Playwright project.
+  const newcomers = Object.fromEntries(
+    PROJECTS.map((project) => [
+      project,
+      { code: address('code'), link: address('link') }
+    ])
+  )
+  return { ...accounts, newcomers, unlisted: address('unlisted') } as {
+    owner: { email: string; password: string }
+    other: { email: string; password: string }
+    outsider: { email: string; password: string }
+    newcomers: Record<string, { code: string; link: string }>
+    unlisted: string
+  }
 }
 
 let exitCode = 1
 try {
   const databaseUrl = await throwawayDatabase()
   run(MIGRATE, { ...process.env, DATABASE_URL: databaseUrl })
-  const user = await seedUser(databaseUrl)
-  run(
-    [
-      'bun',
-      'test',
-      './server/projects.test.ts',
-      './server/auth.test.ts',
-      './server/auth-email.test.ts',
-      './server/health.test.ts',
-      './client/safe-path.test.ts'
-    ],
-    { ...process.env, TEST_DATABASE_URL: databaseUrl }
-  )
+  if (!process.argv.includes('--browser-only'))
+    run(['bun', 'scripts/bun-suite.ts'], {
+      ...process.env,
+      TEST_DATABASE_URL: databaseUrl
+    })
   if (process.argv.includes('--integration-only')) {
-    await teardown()
-    process.exit(0)
-  }
-  if (process.env.E2E_SKIP_BUILD !== '1') run(BUILD)
+    exitCode = 0
+  } else {
+    const accounts = await seedAccounts(databaseUrl)
+    if (process.env.E2E_SKIP_BUILD !== '1') run(BUILD)
 
-  const port = await freePort()
-  const origin = `http://localhost:${port}`
-  const child = spawn(
-    'bunx',
-    ['--no-install', 'playwright', 'test', ...process.argv.slice(2)],
-    {
-      stdio: 'inherit',
-      env: {
-        ...process.env,
-        E2E_PORT: String(port),
-        E2E_BASE_URL: origin,
-        E2E_DATABASE_URL: databaseUrl,
-        E2E_USERNAME: user.email,
-        E2E_PASSWORD: user.password,
-        // Production server settings for the throwaway environment. Email is
-        // never sent: the seeded user signs in with a password.
-        NODE_ENV: 'test',
-        PORT: String(port),
-        DATABASE_URL: databaseUrl,
-        APP_ORIGIN: origin,
-        BETTER_AUTH_URL: origin,
-        BETTER_AUTH_SECRET: randomBytes(32).toString('hex'),
-        BREVO_API_KEY: 'e2e-unused',
-        AUTH_EMAIL_FROM: 'e2e@example.test',
-        AUTH_ALLOWED_EMAILS: user.email,
-        AUTH_EMAIL_DAILY_LIMIT: '40'
+    const from = 'shinning@example.test'
+    const brevo = startFakeBrevo({
+      apiKey: randomBytes(16).toString('hex'),
+      from
+    })
+    cleanup.push(() => brevo.stop())
+    const port = await freePort()
+    const origin = `http://localhost:${port}`
+    const playwrightArgs = process.argv
+      .slice(2)
+      .filter((arg) => !FLAGS.includes(arg))
+    const child = spawn(
+      'bunx',
+      ['--no-install', 'playwright', 'test', ...playwrightArgs],
+      {
+        stdio: 'inherit',
+        env: {
+          ...process.env,
+          E2E_PORT: String(port),
+          E2E_BASE_URL: origin,
+          E2E_DATABASE_URL: databaseUrl,
+          E2E_USERNAME: accounts.owner.email,
+          E2E_PASSWORD: accounts.owner.password,
+          E2E_ACCOUNTS: JSON.stringify(accounts),
+          E2E_BREVO_PORT: String(brevo.port),
+          // Production server settings for the throwaway environment. Email
+          // goes only to the local stand-in for Brevo.
+          NODE_ENV: 'test',
+          PORT: String(port),
+          DATABASE_URL: databaseUrl,
+          APP_ORIGIN: origin,
+          BETTER_AUTH_URL: origin,
+          BETTER_AUTH_SECRET: randomBytes(32).toString('hex'),
+          BREVO_API_KEY: brevo.apiKey,
+          BREVO_API_URL: brevo.url,
+          AUTH_EMAIL_FROM: from,
+          AUTH_ALLOWED_EMAILS: [
+            accounts.owner.email,
+            accounts.other.email,
+            ...Object.values(accounts.newcomers).flatMap((n) => [
+              n.code,
+              n.link
+            ])
+          ].join(','),
+          AUTH_EMAIL_DAILY_LIMIT: '40'
+        }
       }
+    )
+    exitCode = await new Promise<number>((resolve) =>
+      child.on('exit', (code) => resolve(code ?? 1))
+    )
+    if (brevo.unexpected.length) {
+      console.error(
+        'Unexpected requests to the Brevo stand-in:\n- ' +
+          brevo.unexpected.join('\n- ')
+      )
+      exitCode = 1
     }
-  )
-  exitCode = await new Promise<number>((resolve) =>
-    child.on('exit', (code) => resolve(code ?? 1))
-  )
+    // A filtered run (a file, -g or --project) checks only its own exit code.
+    if (exitCode === 0 && playwrightArgs.length === 0)
+      run(['bun', 'e2e/check-results.ts'])
+  }
 } catch (error) {
   console.error(error instanceof Error ? error.message : error)
+  exitCode = 1
 } finally {
   await teardown()
 }

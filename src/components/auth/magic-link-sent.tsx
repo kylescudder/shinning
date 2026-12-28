@@ -29,8 +29,7 @@ export type MagicLinkSentProps = {
  * @returns The magic-link-sent card React element
  */
 export function MagicLinkSent({ className }: MagicLinkSentProps) {
-  const { basePaths, emailAndPassword, localization, viewPaths, Link } =
-    useAuth()
+  const { localization } = useAuth()
   const { localization: magicLinkLocalization } = useAuthPlugin(magicLinkPlugin)
 
   const isHydrated = useIsHydrated()
@@ -64,19 +63,7 @@ export function MagicLinkSent({ className }: MagicLinkSentProps) {
           {email && <OpenEmailButton email={email} />}
         </div>
 
-        {emailAndPassword?.enabled && (
-          <div className='mt-4 flex w-full flex-col items-center gap-3'>
-            <FieldDescription className='text-center'>
-              {localization.auth.needToCreateAnAccount}{' '}
-              <Link
-                href={`${basePaths.auth}/${viewPaths.auth.signUp}`}
-                className='underline underline-offset-4'
-              >
-                {localization.auth.signUp}
-              </Link>
-            </FieldDescription>
-          </div>
-        )}
+        {/* Sign-up is closed: accounts start from an allowlisted email. */}
       </CardContent>
     </Card>
   )
