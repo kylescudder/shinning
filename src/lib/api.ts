@@ -37,7 +37,7 @@ export async function api<T>(
       typeof body.error === 'string'
         ? body.error
         : method === 'GET'
-          ? 'Unable to load your projects. Please try again.'
+          ? 'Couldn’t load your projects. Try again.'
           : 'Unable to save your changes. Please try again.'
     throw new ApiError(response.status, message)
   }

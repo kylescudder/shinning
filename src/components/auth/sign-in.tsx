@@ -146,7 +146,7 @@ export function SignIn({
           Sign in to Shinning
         </CardTitle>
         <CardDescription>
-          Use your password, an emailed code or link, or a saved passkey.
+          Enter your email and password or choose another way to sign in.
         </CardDescription>
       </CardHeader>
 

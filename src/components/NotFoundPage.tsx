@@ -7,11 +7,10 @@ export function NotFoundPage() {
           <img className='brand-icon' src='/favicon.svg' alt='' />
           Shinning
         </Link>
-        <p>Your projects. One place.</p>
       </header>
       <main>
         <h1>This page doesn't exist</h1>
-        <p>The address may be mistyped, or the page may have moved.</p>
+        <p>Check the address or go back to your projects.</p>
         <Link to='/' className='primary-button'>
           Back to your projects
         </Link>

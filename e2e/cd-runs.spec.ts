@@ -136,4 +136,13 @@ test('project cards show the latest run before expanding and keep the refreshed 
   await summary.click()
   await expect(summary.getByText('Failed')).toBeVisible()
   expect(historyRequests).toHaveLength(1)
+
+  // Update projects checks the cards already on screen again.
+  const { pathname } = new URL(historyRequests[0])
+  const rechecked = page.waitForResponse((response) => {
+    const url = new URL(response.url())
+    return url.pathname === pathname && url.searchParams.get('latest') === '1'
+  })
+  await page.getByRole('button', { name: 'Update projects' }).click()
+  expect((await rechecked).status()).toBe(200)
 })

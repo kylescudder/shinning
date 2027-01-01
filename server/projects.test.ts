@@ -120,7 +120,7 @@ test('a database failure is reported without detail, as a load or a save', async
   const load = await broken(request())
   expect(load.status).toBe(500)
   expect(await load.json()).toEqual({
-    error: 'Unable to load your projects. Please try again.'
+    error: 'Couldn’t load your projects. Try again.'
   })
   const save = await broken(
     request(
@@ -141,6 +141,6 @@ test('a database failure is reported without detail, as a load or a save', async
   )
   expect(save.status).toBe(500)
   expect(await save.json()).toEqual({
-    error: 'Unable to save the inventory. Please try again.'
+    error: 'Couldn’t save this project. Try again.'
   })
 })

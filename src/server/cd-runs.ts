@@ -75,7 +75,7 @@ function githubReader(repo: string, { token, request = fetch }: GitHubOptions) {
         'GitHub Actions is unavailable. Check the repository URL and server access.'
       )
     if (!response.ok)
-      throw new GitHubError('GitHub could not load CD runs. Try again later.')
+      throw new GitHubError('GitHub couldn’t load CD runs. Try again later.')
     return schema.parse(await response.json())
   }
 }

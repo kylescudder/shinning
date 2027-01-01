@@ -17,7 +17,7 @@ export function ProfilePage() {
           to='/'
           className='text-[var(--directory-muted)] underline underline-offset-4'
         >
-          Back to Shinning
+          Back to your projects
         </Link>
         <h1 className='mt-6 mb-8 font-[family-name:var(--display)] text-3xl font-bold text-[var(--heading)]'>
           Your profile
@@ -58,7 +58,7 @@ function BetterAuthProfile() {
   if (!session)
     return (
       <p role='status' className='text-[var(--directory-muted)]'>
-        Checking sign-in…
+        Loading your profile…
       </p>
     )
   async function signOut() {
@@ -86,7 +86,7 @@ function BetterAuthProfile() {
       </div>
       <Passkeys className='mt-8' />
       <p className='mt-4 text-sm text-[var(--directory-muted)]'>
-        Email codes remain available for recovery.
+        If you lose your passkey, you can still sign in with an email code.
       </p>
       {error && (
         <p role='alert' className='mt-6 text-[var(--error-ink)]'>

@@ -177,6 +177,7 @@ summary:focus-visible {
 }
 .sidebar .brand {
   color: #fff;
+  margin-bottom: 32px;
 }
 .brand-icon {
   width: 42px;
@@ -186,11 +187,6 @@ summary:focus-visible {
 }
 .sidebar .brand-icon {
   box-shadow: 0 2px 0 var(--tread);
-}
-.sidebar-caption {
-  font-size: 0.875rem;
-  color: var(--clover);
-  margin: 17px 0 40px;
 }
 nav {
   display: grid;
@@ -245,33 +241,6 @@ nav {
 .shortcuts a:hover {
   text-decoration: underline;
 }
-.sidebar-bottom {
-  display: flex;
-  gap: 12px;
-  margin-top: auto;
-  padding-top: 70px;
-  font-size: 0.875rem;
-  align-items: center;
-}
-.small-mark {
-  display: grid;
-  place-items: center;
-  background: var(--chalk);
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  color: var(--turf-deep);
-  font-weight: 700;
-}
-.sidebar-bottom strong,
-.sidebar-bottom div > span {
-  display: block;
-}
-.sidebar-bottom div > span {
-  font-size: 0.75rem;
-  color: var(--clover);
-  margin-top: 4px;
-}
 .directory-main {
   flex: 1;
   min-width: 0;
@@ -318,12 +287,6 @@ h1 {
   margin: 0;
   font-size: 1rem;
   line-height: 1.6;
-}
-.inventory-label {
-  font-size: 0.8125rem;
-  color: var(--directory-muted);
-  white-space: nowrap;
-  margin-bottom: 5px;
 }
 .toolbar {
   display: flex;
@@ -398,12 +361,6 @@ select {
 .results-summary p {
   font-weight: 600;
   color: var(--ink-soft);
-}
-.results-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px 18px;
 }
 .project-list {
   display: grid;
@@ -629,10 +586,6 @@ td a {
   .intro {
     display: block;
   }
-  .inventory-label {
-    display: block;
-    margin-top: 15px;
-  }
   .project-body {
     gap: 20px;
   }
@@ -661,9 +614,10 @@ td a {
     width: 34px;
     height: 34px;
   }
-  .sidebar-caption,
-  .shortcuts,
-  .sidebar-bottom {
+  .sidebar .brand {
+    margin-bottom: 0;
+  }
+  .shortcuts {
     display: none;
   }
   nav {
@@ -717,13 +671,12 @@ td a {
     display: none;
   }
   .results-summary {
-    align-items: flex-start;
     font-size: 0.75rem;
+    flex-wrap: wrap;
+    gap: 4px 12px;
   }
-  .results-summary > span {
-    padding-top: 12px;
-    text-align: right;
-    max-width: 150px;
+  .results-summary .text-button {
+    font-size: 0.8125rem;
   }
   .project-heading {
     padding: 20px 18px;
@@ -782,9 +735,8 @@ td a {
   margin: 50px auto;
   padding: 24px;
 }
-.auth-page header > p {
-  color: var(--directory-muted);
-  margin: 20px 0 30px;
+.auth-page > header {
+  margin-bottom: 24px;
 }
 .not-found-page {
   max-width: 560px;

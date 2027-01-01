@@ -129,7 +129,7 @@ export function createProjectHandler(database: typeof db, settings: Settings) {
               error:
                 error instanceof GitHubError
                   ? error.message
-                  : 'Could not load CD runs from GitHub. Try again.'
+                  : 'Couldn’t load CD runs from GitHub. Try again.'
             },
             502
           )
@@ -270,8 +270,12 @@ export function createProjectHandler(database: typeof db, settings: Settings) {
         {
           error:
             request.method === 'GET'
-              ? 'Unable to load your projects. Please try again.'
-              : 'Unable to save the inventory. Please try again.'
+              ? 'Couldn’t load your projects. Try again.'
+              : request.method === 'DELETE'
+                ? 'Couldn’t delete this project. Try again.'
+                : new URL(request.url).pathname === '/api/projects/import'
+                  ? 'Couldn’t update projects. Try again.'
+                  : 'Couldn’t save this project. Try again.'
         },
         500
       )

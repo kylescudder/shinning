@@ -15,7 +15,7 @@ test('create, validate, edit and delete a project with persisted domains and hel
   await page.getByRole('button', { name: 'Add project', exact: true }).click()
   const editor = page.getByRole('dialog')
   await editor.getByRole('button', { name: 'Save project' }).click()
-  await expect(editor.getByRole('alert')).toHaveText('Name is required.')
+  await expect(editor.getByRole('alert')).toHaveText('Enter a project name.')
   await editor.getByLabel('Project name', { exact: true }).fill(name)
   await editor
     .getByLabel('GitHub repository URL')
@@ -32,7 +32,7 @@ test('create, validate, edit and delete a project with persisted domains and hel
   await editor
     .getByLabel('Hostname 1', { exact: true })
     .fill('browser.example.test')
-  await editor.getByRole('button', { name: 'Add helpful link' }).click()
+  await editor.getByRole('button', { name: 'Add link' }).click()
   await editor.getByLabel('Link label 1', { exact: true }).fill('Service logs')
   await editor
     .getByLabel('Link URL 1', { exact: true })
@@ -100,7 +100,7 @@ test('create, validate, edit and delete a project with persisted domains and hel
   await expect(editor).not.toBeVisible()
   await page.reload()
   await expect(
-    page.getByRole('heading', { name: 'Give your sites a home.' })
+    page.getByRole('heading', { name: 'No projects yet' })
   ).toBeVisible()
   await page.screenshot({
     path: info.outputPath('deleted-project.png'),
@@ -128,12 +128,12 @@ test('unsafe links and malformed or repeated hostnames are explained and nothing
   await repository.fill('https://user:secret@github.com/example/repo')
   await save.click()
   await expect(alert).toHaveText(
-    'Use a full http or https URL without credentials.'
+    'Enter a full HTTP or HTTPS URL without a username or password.'
   )
   await repository.fill('javascript:alert(1)')
   await save.click()
   await expect(alert).toHaveText(
-    'Use a full http or https URL without credentials.'
+    'Enter a full HTTP or HTTPS URL without a username or password.'
   )
   await repository.fill('')
 
@@ -150,24 +150,24 @@ test('unsafe links and malformed or repeated hostnames are explained and nothing
     .fill('app.example.test')
   await save.click()
   await expect(alert).toHaveText(
-    'Each hostname must be unique within a project.'
+    'Remove the duplicate hostname from this project.'
   )
   await page.screenshot({
     path: test.info().outputPath('duplicate-hostname.png')
   })
   await editor.getByRole('button', { name: 'Remove hostname 2' }).click()
 
-  await editor.getByRole('button', { name: 'Add helpful link' }).click()
+  await editor.getByRole('button', { name: 'Add link' }).click()
   await editor.getByLabel('Link label 1', { exact: true }).fill('Logs')
   await save.click()
-  await expect(alert).toHaveText('URL is required.')
+  await expect(alert).toHaveText('Enter a URL for this link.')
 
   // Nothing reached the inventory; Cancel discards the draft.
   await editor.getByRole('button', { name: 'Cancel' }).click()
   await expect(editor).not.toBeVisible()
   await page.reload()
   await expect(
-    page.getByRole('heading', { name: 'Give your sites a home.' })
+    page.getByRole('heading', { name: 'No projects yet' })
   ).toBeVisible()
   await withDatabase(async (sql) => {
     expect(await ownerProjects(sql, accounts.owner.email)).toEqual([])

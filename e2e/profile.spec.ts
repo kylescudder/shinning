@@ -49,7 +49,7 @@ test('profile names persist, and password and passkey controls are available', a
   await expect(
     page.getByRole('button', { name: 'Add passkey', exact: false })
   ).toBeVisible()
-  await page.getByRole('link', { name: 'Back to Shinning' }).click()
+  await page.getByRole('link', { name: 'Back to your projects' }).click()
   await expect(
     page.getByRole('heading', { name: 'Projects', exact: true })
   ).toBeVisible()
