@@ -10,6 +10,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import { projectInput, type Project, type ProjectInput } from '@/lib/project'
 import { api, ApiError } from '@/lib/api'
+import { CdRuns } from './CdRuns'
 const UserMenu = lazy(() =>
   import('./BetterAuthUserMenu').then((m) => ({
     default: m.BetterAuthUserMenu
@@ -251,7 +252,10 @@ export function Directory() {
             )}
             <button
               className='text-button'
-              onClick={() => void query.refetch()}
+              onClick={() => {
+                void query.refetch()
+                void client.invalidateQueries({ queryKey: ['cd-runs'] })
+              }}
             >
               Reload inventory
             </button>
@@ -381,6 +385,7 @@ export function Directory() {
                     </span>
                   </div>
                 </div>
+                <CdRuns project={p} />
                 {p.notes && (
                   <details>
                     <summary>Project notes</summary>

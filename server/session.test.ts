@@ -91,6 +91,11 @@ test('another account cannot change, delete or import over your projects, even w
   const response = await owner.inventory(mine.cookie, 'POST', '', project)
   expect(response.status).toBe(201)
   const { id } = await response.json()
+  const history = '/' + id + '/cd-runs'
+  expect((await intruder.inventory(theirs.cookie, 'GET', history)).status).toBe(
+    404
+  )
+  expect((await owner.inventory(mine.cookie, 'GET', history)).status).toBe(400)
 
   expect(
     (

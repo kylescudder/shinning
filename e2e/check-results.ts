@@ -5,7 +5,7 @@
 import { readFile } from 'node:fs/promises'
 
 // Every test runs in the desktop, mobile and iphone projects.
-const MINIMUM_TESTS = 81
+const MINIMUM_TESTS = 93
 
 const RESULTS = 'artifacts/e2e/results.json'
 let stats: {

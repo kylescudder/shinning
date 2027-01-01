@@ -45,6 +45,7 @@ test('signed-out visitors are sent to sign in and every inventory and profile en
     const write = { headers: sameSite, data: { ...project, version: 1 } }
     for (const [method, path, options] of [
       ['GET', '/api/projects', {}],
+      ['GET', `/api/projects/${id}/cd-runs`, {}],
       ['POST', '/api/projects', write],
       ['POST', '/api/projects/import', { headers: sameSite, data: {} }],
       ['PUT', `/api/projects/${id}`, write],

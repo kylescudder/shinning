@@ -107,6 +107,37 @@ refreshes starter projects that were never edited (still version 1). Edited
 projects are left alone. This is a snapshot, not a live sync: refresh the file
 when routes change. Ongoing changes are saved in Postgres through the UI.
 
+## Checking CD runs
+
+Each project with a GitHub repository shows its newest CD run and status on the
+card. That is one run across all its CD workflows, so an older failure in
+another workflow appears only in the history. Cards check GitHub as they scroll
+into view, and **Reload inventory** checks again.
+
+Expand **CD runs** for the history. **Refresh** checks GitHub again.
+Each workflow lists up to ten recent runs, newest first. Follow a run number to
+inspect the jobs and logs. The failure count covers the displayed runs, using
+the latest attempt of each run.
+
+Shinning looks for CD, deploy, deployment or release in workflow names and
+filenames. It checks up to six matching workflows among the first 100 and
+excludes pull request events from each workflow’s 20 most recent runs.
+**GitHub Actions** opens the full repository history.
+
+The comparison uses GitHub’s last successful deployment per environment among
+the five most recent production records in the latest 30 deployments. It
+recognises prod and production, including names like marketing-production.
+A run gets an environment label only when its ID and commit both match the
+deployment. GitHub records can lag manual changes or rollbacks. Shinning
+doesn’t probe project hosts.
+
+Public repositories work anonymously within GitHub’s rate limit of 60 requests
+an hour. Scrolling through a directory of 25 repositories can use most of that.
+To raise it, or for private repositories, set `SHINNING_GITHUB_TOKEN` at runtime
+to a fine-grained token with read access to Actions and Deployments. Limit it to
+repositories whose run metadata every allowlisted user may see. Anyone on the
+allowlist can add a project with a link to one of those repositories.
+
 ## Runtime configuration
 
 | Variable                 | Required | Purpose                                                        |
@@ -122,6 +153,7 @@ when routes change. Ongoing changes are saved in Postgres through the UI.
 | `AUTH_ALLOWED_EMAILS`    | yes      | Nonempty comma-separated verified-email allowlist              |
 | `PORT`                   | no       | Listen port, defaults to 4321                                  |
 | `NODE_ENV`               | no       | development, test or production                                |
+| `SHINNING_GITHUB_TOKEN`  | no       | Read-only GitHub access for CD runs                            |
 | `SHINNING_REVISION`      | no       | Baked into release images; never set on the host               |
 
 No credentials are sent to the browser or embedded in builds. Sign-up is closed;
