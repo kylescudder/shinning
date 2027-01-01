@@ -10,6 +10,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import { projectInput, type Project, type ProjectInput } from '@/lib/project'
 import { api, ApiError } from '@/lib/api'
+import { cloudflareDnsLinks } from '@/lib/cloudflare'
 import { CdRuns } from './CdRuns'
 const UserMenu = lazy(() =>
   import('./BetterAuthUserMenu').then((m) => ({
@@ -393,10 +394,13 @@ export function Directory() {
                       external(p.tunnelUrl, 'Cloudflare tunnel')
                     ) : (
                       <>
-                        {external(
-                          'https://dash.cloudflare.com/',
-                          'Cloudflare dashboard'
-                        )}
+                        {cloudflareDnsLinks(
+                          p.domains.map((d) => d.hostname)
+                        ).map(({ zone, url }) => (
+                          <div key={zone}>
+                            {external(url, 'Cloudflare DNS', zone)}
+                          </div>
+                        ))}
                         <p className='missing'>No Cloudflare tunnel link</p>
                       </>
                     )}
