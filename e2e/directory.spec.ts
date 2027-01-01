@@ -170,6 +170,12 @@ test('search finds projects by name and hostname, and filters narrow the hostnam
   await expect(
     balm.getByRole('link', { name: 'auth.getbalm.app', exact: true })
   ).toHaveAttribute('href', 'https://auth.getbalm.app')
+  await expect(
+    balm.getByRole('link', { name: /Cloudflare DNS/ })
+  ).toHaveAttribute(
+    'href',
+    'https://dash.cloudflare.com/?to=/:account/getbalm.app/dns/records'
+  )
   await search.fill('deadwax club')
   await expect(counted(page)).toHaveText('1 project')
   await expect(

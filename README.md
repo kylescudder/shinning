@@ -93,7 +93,8 @@ and 503 otherwise; the image's HEALTHCHECK uses it.
 
 Use **Add project** or **Edit** to save hostnames, links and notes. **Missing
 links** lists projects without a GitHub repository link or a Cloudflare tunnel
-link. **Download JSON** exports all saved projects, even when filters are active.
+link. Until a tunnel link is saved, a project links to the Cloudflare DNS records
+of each domain it uses; the domains are listed in `src/lib/cloudflare.ts`. **Download JSON** exports all saved projects, even when filters are active.
 
 **Update projects** adds anything missing from Shinning’s saved list, including
 previously deleted imports. It refreshes imported projects you haven’t edited,
