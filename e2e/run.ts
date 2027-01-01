@@ -24,6 +24,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { hashPassword } from 'better-auth/crypto'
 import postgres from 'postgres'
+import { startFakeGitHub } from './github'
 import { startFakeBrevo } from './brevo'
 
 // Per-repository settings.
@@ -193,6 +194,8 @@ try {
     if (process.env.E2E_SKIP_BUILD !== '1') run(BUILD)
 
     const from = 'shinning@example.test'
+    const github = startFakeGitHub()
+    cleanup.push(() => github.stop(true))
     const brevo = startFakeBrevo({
       apiKey: randomBytes(16).toString('hex'),
       from
@@ -216,6 +219,8 @@ try {
           E2E_USERNAME: accounts.owner.email,
           E2E_PASSWORD: accounts.owner.password,
           E2E_ACCOUNTS: JSON.stringify(accounts),
+          E2E_GITHUB_PORT: String(github.port),
+          SHINNING_GITHUB_TOKEN: '',
           E2E_BREVO_PORT: String(brevo.port),
           // Production server settings for the throwaway environment. Email
           // goes only to the local stand-in for Brevo.

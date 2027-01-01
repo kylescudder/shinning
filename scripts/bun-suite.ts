@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 
 const SUITES: Record<string, { paths: string[]; minimum: number }> = {
   // Handlers, auth and database integration (needs TEST_DATABASE_URL).
-  server: { paths: ['./server'], minimum: 32 },
+  server: { paths: ['./server'], minimum: 37 },
   // Browser-side helpers.
   client: { paths: ['./client'], minimum: 5 }
 }

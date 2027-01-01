@@ -87,3 +87,18 @@ export type Project = Omit<z.output<typeof projectInput>, 'resources'> & {
   version: number
   updatedAt: string
 }
+
+export function githubRepository(value: string | null) {
+  if (!value || !URL.canParse(value)) return null
+  const url = new URL(value)
+  if (
+    !['https://github.com', 'http://github.com'].includes(url.origin) ||
+    url.username ||
+    url.password
+  )
+    return null
+  const path = url.pathname.replace(/\/$/, '').replace(/\.git$/i, '')
+  const parts = /^\/([\w-]+)\/([\w.-]+)$/.exec(path)
+  if (!parts || ['.', '..'].includes(parts[2])) return null
+  return path.slice(1)
+}

@@ -4,10 +4,17 @@ import { z } from 'zod'
 import type { db } from './db'
 import { projects, domains } from './schema'
 import { isVerifiedAdmin } from './auth-policy'
-import { projectInput } from '../lib/project'
+import {
+  GitHubError,
+  loadCdRuns,
+  loadLatestCdRun,
+  type GitHubOptions
+} from './cd-runs'
+import { githubRepository, projectInput } from '../lib/project'
 import starter from '../data/projects.json'
 type Identity = { id: string; email: string; emailVerified: boolean }
 type Settings = {
+  github?: GitHubOptions
   origin: string
   allowedEmails: readonly string[]
   getSession: (headers: Headers) => Promise<{ user: Identity } | null>
@@ -68,9 +75,8 @@ export function createProjectHandler(database: typeof db, settings: Settings) {
       )
         return json({ error: 'Cross-site request refused.' }, 403)
       const owner = eq(projects.ownerId, session.user.id)
-      const tail = new URL(request.url).pathname
-        .slice('/api/projects'.length)
-        .replace(/^\//, '')
+      const url = new URL(request.url)
+      const tail = url.pathname.slice('/api/projects'.length).replace(/^\//, '')
       if (request.method === 'GET' && !tail) {
         const rows = await database
           .select()
@@ -97,6 +103,37 @@ export function createProjectHandler(database: typeof db, settings: Settings) {
               .map(({ hostname, purpose }) => ({ hostname, purpose }))
           }))
         )
+      }
+      const history = /^([^/]+)\/cd-runs$/.exec(tail)
+      if (request.method === 'GET' && history) {
+        const [project] = await database
+          .select({ repository: projects.repository })
+          .from(projects)
+          .where(and(owner, eq(projects.id, history[1])))
+        if (!project) return json({ error: 'Project not found.' }, 404)
+        const repo = githubRepository(project.repository)
+        if (!repo)
+          return json(
+            { error: 'Add a GitHub repository to view CD runs.' },
+            400
+          )
+        try {
+          const load =
+            url.searchParams.get('latest') === '1'
+              ? loadLatestCdRun
+              : loadCdRuns
+          return json(await load(repo, settings.github))
+        } catch (error) {
+          return json(
+            {
+              error:
+                error instanceof GitHubError
+                  ? error.message
+                  : 'Couldn’t load CD runs from GitHub. Try again.'
+            },
+            502
+          )
+        }
       }
       if (request.method === 'POST' && tail === 'import') {
         // New starter projects are added. Starter projects still at version 1

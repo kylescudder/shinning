@@ -64,6 +64,7 @@ export function readEnv(env = process.env) {
       APP_ORIGIN: origin,
       BETTER_AUTH_URL: origin,
       BETTER_AUTH_SECRET: z.string().min(32),
+      SHINNING_GITHUB_TOKEN: z.string().trim().optional(),
       BREVO_API_KEY: z.string().min(1),
       BREVO_API_URL: brevoApiUrl,
       AUTH_EMAIL_FROM: z.email(),

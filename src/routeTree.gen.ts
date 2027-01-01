@@ -17,6 +17,7 @@ import { Route as AuthPathRouteImport } from './routes/auth.$path'
 import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
 import { Route as ApiProfileAvatarRouteImport } from './routes/api.profile.avatar'
 import { Route as ApiProjectsIdRouteImport } from './routes/api.projects.$id'
+import { Route as ApiProjectsIdCdRunsRouteImport } from './routes/api.projects.$id.cd-runs'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +59,11 @@ const ApiProjectsIdRoute = ApiProjectsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiProjectsRoute,
 } as any)
+const ApiProjectsIdCdRunsRoute = ApiProjectsIdCdRunsRouteImport.update({
+  id: '/cd-runs',
+  path: '/cd-runs',
+  getParentRoute: () => ApiProjectsIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -67,7 +73,8 @@ export interface FileRoutesByFullPath {
   '/auth/$path': typeof AuthPathRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/profile/avatar': typeof ApiProfileAvatarRoute
-  '/api/projects/$id': typeof ApiProjectsIdRoute
+  '/api/projects/$id': typeof ApiProjectsIdRouteWithChildren
+  '/api/projects/$id/cd-runs': typeof ApiProjectsIdCdRunsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -77,7 +84,8 @@ export interface FileRoutesByTo {
   '/auth/$path': typeof AuthPathRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/profile/avatar': typeof ApiProfileAvatarRoute
-  '/api/projects/$id': typeof ApiProjectsIdRoute
+  '/api/projects/$id': typeof ApiProjectsIdRouteWithChildren
+  '/api/projects/$id/cd-runs': typeof ApiProjectsIdCdRunsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -88,7 +96,8 @@ export interface FileRoutesById {
   '/auth/$path': typeof AuthPathRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/profile/avatar': typeof ApiProfileAvatarRoute
-  '/api/projects/$id': typeof ApiProjectsIdRoute
+  '/api/projects/$id': typeof ApiProjectsIdRouteWithChildren
+  '/api/projects/$id/cd-runs': typeof ApiProjectsIdCdRunsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/profile/avatar'
     | '/api/projects/$id'
+    | '/api/projects/$id/cd-runs'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/profile/avatar'
     | '/api/projects/$id'
+    | '/api/projects/$id/cd-runs'
   id:
     | '__root__'
     | '/'
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/profile/avatar'
     | '/api/projects/$id'
+    | '/api/projects/$id/cd-runs'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -190,6 +202,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiProjectsIdRouteImport
       parentRoute: typeof ApiProjectsRoute
     }
+    '/api/projects/$id/cd-runs': {
+      id: '/api/projects/$id/cd-runs'
+      path: '/cd-runs'
+      fullPath: '/api/projects/$id/cd-runs'
+      preLoaderRoute: typeof ApiProjectsIdCdRunsRouteImport
+      parentRoute: typeof ApiProjectsIdRoute
+    }
   }
 }
 
@@ -205,12 +224,24 @@ const ApiProfileRouteWithChildren = ApiProfileRoute._addFileChildren(
   ApiProfileRouteChildren,
 )
 
+interface ApiProjectsIdRouteChildren {
+  ApiProjectsIdCdRunsRoute: typeof ApiProjectsIdCdRunsRoute
+}
+
+const ApiProjectsIdRouteChildren: ApiProjectsIdRouteChildren = {
+  ApiProjectsIdCdRunsRoute: ApiProjectsIdCdRunsRoute,
+}
+
+const ApiProjectsIdRouteWithChildren = ApiProjectsIdRoute._addFileChildren(
+  ApiProjectsIdRouteChildren,
+)
+
 interface ApiProjectsRouteChildren {
-  ApiProjectsIdRoute: typeof ApiProjectsIdRoute
+  ApiProjectsIdRoute: typeof ApiProjectsIdRouteWithChildren
 }
 
 const ApiProjectsRouteChildren: ApiProjectsRouteChildren = {
-  ApiProjectsIdRoute: ApiProjectsIdRoute,
+  ApiProjectsIdRoute: ApiProjectsIdRouteWithChildren,
 }
 
 const ApiProjectsRouteWithChildren = ApiProjectsRoute._addFileChildren(

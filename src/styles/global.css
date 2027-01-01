@@ -994,3 +994,124 @@ button:disabled {
   background: #e6edf2;
   color: #496475;
 }
+
+.cd-runs {
+  overflow-wrap: anywhere;
+}
+.cd-runs summary {
+  /* A definite width, so the status wraps only when the card is too narrow. */
+  width: auto;
+  font-weight: 600;
+  color: var(--link);
+  padding: 4px 0;
+}
+.cd-summary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  max-width: calc(100% - 1.5rem);
+  vertical-align: middle;
+}
+.cd-summary small {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+.cd-tools,
+.cd-heading,
+.cd-title,
+.cd-production > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.cd-tools {
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.cd-production {
+  background: var(--surface-soft);
+  padding: 10px 12px;
+  border-radius: 6px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.cd-production > div {
+  justify-content: space-between;
+}
+.cd-title strong.cd-latest {
+  background: var(--surface-soft);
+  color: var(--ink-soft);
+}
+.cd-heading {
+  margin: 20px 0 10px;
+}
+.cd-heading h3 {
+  margin: 0 auto 0 0;
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 1rem;
+}
+.cd-workflow ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cd-workflow li {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 14px;
+  line-height: 1.5;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.cd-status,
+.cd-title strong {
+  justify-self: start;
+  background: var(--tag-bg);
+  color: var(--soil);
+  border-radius: 5px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 8px;
+}
+.cd-status::first-letter {
+  text-transform: uppercase;
+}
+.cd-status.passed,
+.cd-title strong {
+  color: var(--notice-ink);
+  background: var(--notice-bg);
+}
+.cd-status.failed {
+  background: var(--error-bg);
+}
+.cd-status.failed,
+.cd-heading strong,
+.cd-runs [role='alert'] {
+  color: var(--error-ink);
+}
+.cd-title {
+  margin-bottom: 3px;
+  gap: 5px 8px;
+}
+.cd-title a {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+@media (max-width: 960px) {
+  .cd-workflow li {
+    grid-template-columns: auto 1fr;
+  }
+  .cd-workflow time {
+    grid-row: 1;
+    grid-column: 2;
+    text-align: right;
+  }
+  .cd-info {
+    grid-column: 1 / -1;
+  }
+}
