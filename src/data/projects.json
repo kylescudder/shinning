@@ -343,9 +343,13 @@
       {
         "hostname": "photos.thescudders.org",
         "purpose": "Website"
+      },
+      {
+        "hostname": "deploy-wedding-photos.kylescudder.co.uk",
+        "purpose": "Deployment"
       }
     ],
-    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 28 December 2026)."
+    "notes": "Routed through Caddy and the herman Cloudflare tunnel (checked 1 January 2027)."
   },
   {
     "id": "recipe-saver",

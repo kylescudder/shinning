@@ -97,8 +97,8 @@ hostnames. The hostname view lists project and purpose; Needs attention lists
 missing repository or tunnel links. **Download inventory** exports current
 saved records, regardless of active filters.
 
-**Import starter inventory** loads 28 projects and 91 hostnames from
-`src/data/projects.json`. The list was taken on 28 December 2026 from Herman's
+**Import starter inventory** loads 28 projects and 92 hostnames from
+`src/data/projects.json`. The list was taken on 28 December 2026, and last updated on 1 January 2027, from Herman's
 Caddy routes, the `herman` and `forge-udms` Cloudflare tunnels and Cloudflare
 DNS. It includes the Forge media stack and the subdomains hosted elsewhere,
 each with its real host. The button is on the empty directory and next to
