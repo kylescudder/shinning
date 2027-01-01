@@ -45,7 +45,7 @@ const views = {
 // Keep the project records on the server. The import tests check these
 // figures against the projects and hostnames returned by the API.
 const importCount = 28
-const listSummary = `${importCount} projects and 91 hostnames`
+const listSummary = `${importCount} projects and 92 hostnames`
 const listDate = '28 December 2026'
 
 function updateResult(added: number, refreshed: number) {

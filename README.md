@@ -100,8 +100,9 @@ then reloads all your saved projects. Your edits and manually added projects
 stay intact. In an empty directory the same button reads **Import 28 projects**.
 If loading fails, **Try again** only retries the read.
 
-The list in `src/data/projects.json` contains 28 projects and 91 hostnames
-as of 28 December 2026. It covers Herman’s Caddy routes, the `herman` and
+The list in `src/data/projects.json` contains 28 projects and 92 hostnames
+as of 28 December 2026, plus the Wedding Picture Uploader deployment hostname
+added on 1 January 2027. It covers Herman’s Caddy routes, the `herman` and
 `forge-udms` Cloudflare tunnels, and DNS records for other hosts. Importing
 uses this file. Changes in Cloudflare won’t appear automatically.
 

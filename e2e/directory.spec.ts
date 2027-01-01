@@ -24,7 +24,7 @@ async function importStarter(page: Page) {
     page.getByRole('heading', { name: 'No projects yet' })
   ).toBeVisible()
   await expect(counted(page)).toHaveText('0 projects')
-  await expect(page.getByText(/28 projects and 91 hostnames/)).toBeVisible()
+  await expect(page.getByText(/28 projects and 92 hostnames/)).toBeVisible()
   await expect(
     page.getByRole('button', { name: /Reload projects|Update projects/ })
   ).toHaveCount(0)
@@ -96,7 +96,7 @@ test('the original six projects upgrade to the full inventory and survive reload
   await page.reload()
   await expect(counted(page)).toHaveText('28 projects')
   await view(page, 'All hostnames').click()
-  await expect(counted(page)).toHaveText('91 hostnames')
+  await expect(counted(page)).toHaveText('92 hostnames')
   await expect(
     page.getByRole('link', { name: 'www.deadwaxclub.app', exact: true })
   ).toBeVisible()
@@ -107,7 +107,7 @@ test('updating restores missing imports and keeps edited and manually added proj
 }, info) => {
   await importStarter(page)
   await view(page, 'All hostnames').click()
-  await expect(counted(page)).toHaveText('91 hostnames')
+  await expect(counted(page)).toHaveText('92 hostnames')
   await view(page, 'Projects').click()
   // Viewport only: the full starter list is taller than the 32,767px limit
   // for full-page screenshots on phones.
@@ -144,7 +144,7 @@ test('updating restores missing imports and keeps edited and manually added proj
   await page.reload()
   await expect(counted(page)).toHaveText('29 projects')
   await view(page, 'All hostnames').click()
-  await expect(counted(page)).toHaveText('91 hostnames')
+  await expect(counted(page)).toHaveText('92 hostnames')
   await view(page, 'Projects').click()
   await expect(
     page.getByRole('heading', { name: 'Balm, renamed by me', exact: true })
@@ -185,7 +185,7 @@ test('search finds projects by name and hostname, and filters narrow the hostnam
   await expect(
     page.getByRole('heading', { name: 'All hostnames', level: 1 })
   ).toBeVisible()
-  await expect(counted(page)).toHaveText('91 hostnames')
+  await expect(counted(page)).toHaveText('92 hostnames')
   await page
     .getByLabel('Category', { exact: true })
     .selectOption('infrastructure')
@@ -196,7 +196,7 @@ test('search finds projects by name and hostname, and filters narrow the hostnam
   await search.fill('not-a-known-domain')
   await expect(page.getByRole('heading', { name: 'No matches' })).toBeVisible()
   await page.getByRole('button', { name: 'Reset filters' }).click()
-  await expect(counted(page)).toHaveText('91 hostnames')
+  await expect(counted(page)).toHaveText('92 hostnames')
   await expect(search).toHaveValue('')
   await expect(page.getByLabel('Category', { exact: true })).toHaveValue('all')
 
@@ -309,7 +309,7 @@ test('download exports every saved project as JSON, whatever the filters', async
     saved.map((p) => p.name).sort()
   )
   expect(exported).toHaveLength(28)
-  expect(exported.reduce((n, p) => n + p.domains.length, 0)).toBe(91)
+  expect(exported.reduce((n, p) => n + p.domains.length, 0)).toBe(92)
   for (const p of exported) expect(p).not.toHaveProperty('ownerId')
 })
 
