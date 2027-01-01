@@ -83,6 +83,8 @@ export const projectInput = z
 export type ProjectInput = z.input<typeof projectInput>
 export type Project = Omit<z.output<typeof projectInput>, 'resources'> & {
   resources: { label: string; url: string }[]
+  /** The tunnel its host uses, from CLOUDFLARE_TUNNEL_URLS. Never saved. */
+  hostTunnelUrl: string | null
   id: string
   version: number
   updatedAt: string

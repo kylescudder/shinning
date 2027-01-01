@@ -93,8 +93,13 @@ and 503 otherwise; the image's HEALTHCHECK uses it.
 
 Use **Add project** or **Edit** to save hostnames, links and notes. **Missing
 links** lists projects without a GitHub repository link or a Cloudflare tunnel
-link. Until a tunnel link is saved, a project links to the Cloudflare DNS records
-of each domain it uses; the domains are listed in `src/lib/cloudflare.ts`. **Download JSON** exports all saved projects, even when filters are active.
+link. **Download JSON** exports all saved projects, even when filters are active.
+
+Each project links to the Cloudflare tunnel its host uses, set in
+`CLOUDFLARE_TUNNEL_URLS`; a tunnel link saved on the project replaces it. Only
+projects hosted on Herman or Forge are expected to have one. Projects also link
+to the Cloudflare DNS records of each domain they use. Those hosts and domains
+are listed in `src/lib/cloudflare.ts`.
 
 **Update projects** adds anything missing from Shinning’s saved list, including
 previously deleted imports. It refreshes imported projects you haven’t edited,
@@ -154,6 +159,7 @@ allowlist can add a project with a link to one of those repositories.
 | `AUTH_ALLOWED_EMAILS`    | yes      | Nonempty comma-separated verified-email allowlist              |
 | `PORT`                   | no       | Listen port, defaults to 4321                                  |
 | `NODE_ENV`               | no       | development, test or production                                |
+| `CLOUDFLARE_TUNNEL_URLS` | no       | Dashboard link for each host's tunnel: `Host=URL,Host=URL`     |
 | `SHINNING_GITHUB_TOKEN`  | no       | Read-only GitHub access for CD runs                            |
 | `SHINNING_REVISION`      | no       | Baked into release images; never set on the host               |
 

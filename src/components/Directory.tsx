@@ -10,7 +10,11 @@ import { useNavigate } from '@tanstack/react-router'
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import { projectInput, type Project, type ProjectInput } from '@/lib/project'
 import { api, ApiError } from '@/lib/api'
-import { cloudflareDnsLinks } from '@/lib/cloudflare'
+import {
+  cloudflareDnsLinks,
+  missingTunnelLink,
+  tunnelLink
+} from '@/lib/cloudflare'
 import { CdRuns } from './CdRuns'
 const UserMenu = lazy(() =>
   import('./BetterAuthUserMenu').then((m) => ({
@@ -114,12 +118,16 @@ export function Directory() {
           : 'Update projects'}
     </button>
   )
-  const attention = projects.filter((p) => !p.repository || !p.tunnelUrl)
+  const missingLink = (p: Project) => !p.repository || missingTunnelLink(p)
+  const attention = projects.filter(missingLink)
   const matching = projects.filter(
     (p) =>
-      (view !== 'attention' || !p.repository || !p.tunnelUrl) &&
+      (view !== 'attention' || missingLink(p)) &&
       (category === 'all' || category === p.category) &&
-      JSON.stringify(p).toLowerCase().includes(search.trim().toLowerCase())
+      // Every project on a host shares its tunnel link, so don't search it.
+      JSON.stringify({ ...p, hostTunnelUrl: undefined })
+        .toLowerCase()
+        .includes(search.trim().toLowerCase())
   )
   const hostnames = projects
     .filter((p) => category === 'all' || category === p.category)
@@ -390,19 +398,18 @@ export function Directory() {
                     ) : (
                       <p className='missing'>No GitHub repository link</p>
                     )}
-                    {p.tunnelUrl ? (
-                      external(p.tunnelUrl, 'Cloudflare tunnel')
-                    ) : (
-                      <>
-                        {cloudflareDnsLinks(
-                          p.domains.map((d) => d.hostname)
-                        ).map(({ zone, url }) => (
-                          <div key={zone}>
-                            {external(url, 'Cloudflare DNS', zone)}
-                          </div>
-                        ))}
-                        <p className='missing'>No Cloudflare tunnel link</p>
-                      </>
+                    {tunnelLink(p) && (
+                      <div>{external(tunnelLink(p)!, 'Cloudflare tunnel')}</div>
+                    )}
+                    {missingTunnelLink(p) && (
+                      <p className='missing'>No Cloudflare tunnel link</p>
+                    )}
+                    {cloudflareDnsLinks(p.domains.map((d) => d.hostname)).map(
+                      ({ zone, url }) => (
+                        <div key={zone}>
+                          {external(url, 'Cloudflare DNS', zone)}
+                        </div>
+                      )
                     )}
                     {p.resources.map((r, i) => (
                       <div key={i}>{external(r.url, r.label)}</div>
@@ -629,7 +636,11 @@ function ProjectEditor({
             <input
               type='url'
               value={draft.tunnelUrl ?? ''}
-              placeholder='Paste the link to this tunnel in Cloudflare'
+              placeholder={
+                project?.hostTunnelUrl && draft.hosting === project.hosting
+                  ? `Leave blank to use the ${project.hosting} tunnel`
+                  : 'Paste the link to this tunnel in Cloudflare'
+              }
               onChange={(e) => field('tunnelUrl', e.target.value)}
             />
           </label>

@@ -20,6 +20,7 @@ export function handleProjects(request: Request) {
             )
         }
       : { token: env.SHINNING_GITHUB_TOKEN },
+    tunnelUrls: env.CLOUDFLARE_TUNNEL_URLS,
     origin: env.APP_ORIGIN,
     allowedEmails: env.AUTH_ALLOWED_EMAILS,
     getSession: (headers) => getBetterAuth().api.getSession({ headers })
