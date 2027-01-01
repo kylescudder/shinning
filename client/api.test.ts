@@ -61,7 +61,7 @@ test('a gateway error page gives a plain message, not a JSON parse error', async
   respond(page())
   const load = await rejection(() => api())
   expect(load.status).toBe(502)
-  expect(load.message).toBe('Unable to load your projects. Please try again.')
+  expect(load.message).toBe('Couldn’t load your projects. Try again.')
   respond(page())
   const save = await rejection(() => api('/api/projects', 'POST', {}))
   expect(save.message).toBe('Unable to save your changes. Please try again.')

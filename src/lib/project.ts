@@ -2,7 +2,7 @@ import { z } from 'zod'
 const optionalUrl = z
   .string()
   .trim()
-  .max(2048)
+  .max(2048, 'Use no more than 2,048 characters for a URL.')
   .transform((s) => s || null)
   .nullable()
   .refine(
@@ -12,44 +12,71 @@ const optionalUrl = z
         ['https:', 'http:'].includes(new URL(v).protocol) &&
         !new URL(v).username &&
         !new URL(v).password),
-    'Use a full http or https URL without credentials.'
+    'Enter a full HTTP or HTTPS URL without a username or password.'
   )
 const hostname = z
   .string()
   .trim()
   .toLowerCase()
-  .max(253)
+  .max(253, 'Use no more than 253 characters for a hostname.')
   .regex(
     /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/,
-    'Enter a hostname such as app.example.com, without https or a path.'
+    'Enter a hostname such as app.example.com. Leave out https:// and anything after the hostname.'
   )
 export const projectInput = z
   .strictObject({
-    name: z.string().trim().min(1, 'Name is required.').max(120),
-    description: z.string().trim().max(500),
+    name: z
+      .string()
+      .trim()
+      .min(1, 'Enter a project name.')
+      .max(120, 'Use no more than 120 characters for the project name.'),
+    description: z
+      .string()
+      .trim()
+      .max(500, 'Use no more than 500 characters for the description.'),
     category: z.enum(['app', 'website', 'infrastructure']),
     repository: optionalUrl,
     tunnelUrl: optionalUrl,
-    hosting: z.string().trim().max(120),
-    notes: z.string().trim().max(5000),
+    hosting: z
+      .string()
+      .trim()
+      .max(120, 'Use no more than 120 characters for the host.'),
+    notes: z
+      .string()
+      .trim()
+      .max(5000, 'Use no more than 5,000 characters for notes.'),
     resources: z
       .array(
         z.strictObject({
-          label: z.string().trim().min(1).max(80),
-          url: optionalUrl.refine((v) => !!v, 'URL is required.')
+          label: z
+            .string()
+            .trim()
+            .min(1, 'Enter a label for this link.')
+            .max(80, 'Use no more than 80 characters for the link label.'),
+          url: optionalUrl.refine((v) => !!v, 'Enter a URL for this link.')
         })
       )
-      .max(30),
+      .max(30, 'You can add up to 30 other links per project.'),
     domains: z
       .array(
-        z.strictObject({ hostname, purpose: z.string().trim().min(1).max(80) })
+        z.strictObject({
+          hostname,
+          purpose: z
+            .string()
+            .trim()
+            .min(1, 'Describe what this hostname is used for.')
+            .max(
+              80,
+              'Use no more than 80 characters for the hostname’s purpose.'
+            )
+        })
       )
-      .max(100)
+      .max(100, 'You can add up to 100 hostnames per project.')
   })
   .refine(
     (v) => new Set(v.domains.map((d) => d.hostname)).size === v.domains.length,
     {
-      message: 'Each hostname must be unique within a project.',
+      message: 'Remove the duplicate hostname from this project.',
       path: ['domains']
     }
   )

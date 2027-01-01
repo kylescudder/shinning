@@ -1,4 +1,5 @@
 import type { Download, Page } from '@playwright/test'
+import originalStarter from './fixtures/original-starter.json' with { type: 'json' }
 import {
   test,
   expect,
@@ -9,6 +10,8 @@ import {
 } from './fixtures'
 
 const counted = (page: Page) => page.getByRole('status').first()
+const updateProjects = (page: Page) =>
+  page.getByRole('button', { name: 'Update projects', exact: true })
 const view = (page: Page, name: string) =>
   page
     .getByRole('navigation', { name: 'Directory views' })
@@ -18,13 +21,16 @@ const view = (page: Page, name: string) =>
 async function importStarter(page: Page) {
   await page.goto('/')
   await expect(
-    page.getByRole('heading', { name: 'Give your sites a home.' })
+    page.getByRole('heading', { name: 'No projects yet' })
   ).toBeVisible()
   await expect(counted(page)).toHaveText('0 projects')
-  await page.getByRole('button', { name: 'Import starter inventory' }).click()
+  await expect(page.getByText(/28 projects and 91 hostnames/)).toBeVisible()
   await expect(
-    page.getByText('Starter inventory imported: 28 projects added')
-  ).toBeVisible()
+    page.getByRole('button', { name: /Reload projects|Update projects/ })
+  ).toHaveCount(0)
+  await page.screenshot({ path: test.info().outputPath('empty-projects.png') })
+  await page.getByRole('button', { name: 'Import 28 projects' }).click()
+  await expect(page.getByText('Added 28 projects.')).toBeVisible()
   await expect(counted(page)).toHaveText('28 projects')
 }
 
@@ -39,7 +45,64 @@ async function downloaded(download: Download) {
   }[]
 }
 
-test('starter import fills an empty inventory and importing again keeps your edits', async ({
+test('the original six projects upgrade to the full inventory and survive reload', async ({
+  page
+}, info) => {
+  // Recreate the starter rows from 83eea96 for the disposable account.
+  await withDatabase(async (sql) => {
+    const [owner] =
+      await sql`SELECT id FROM auth_user WHERE email = ${accounts.owner.email}`
+    for (const { id, domains, tunnelUrl, ...project } of originalStarter) {
+      const projectId = `${owner.id}-starter-${id}`
+      await sql`INSERT INTO project ${sql({
+        ...project,
+        id: projectId,
+        owner_id: owner.id,
+        tunnel_url: tunnelUrl
+      })}`
+      await sql`INSERT INTO domain ${sql(
+        domains.map((domain) => ({
+          ...domain,
+          project_id: projectId,
+          id: crypto.randomUUID()
+        }))
+      )}`
+    }
+  })
+  await page.goto('/')
+  await expect(counted(page)).toHaveText('6 projects')
+  await view(page, 'All hostnames').click()
+  await expect(counted(page)).toHaveText('16 hostnames')
+  await view(page, 'Projects').click()
+  await expect(
+    page.getByRole('button', { name: /Import projects|Reload projects/ })
+  ).toHaveCount(0)
+  await expect(updateProjects(page)).toBeEnabled()
+  await page.screenshot({ path: info.outputPath('before-update.png') })
+  const reloaded = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'GET' &&
+      new URL(response.url()).pathname === '/api/projects'
+  )
+  await updateProjects(page).click()
+  await expect(
+    page.getByText('Added 22 projects and refreshed 6.')
+  ).toBeVisible()
+  expect(await (await reloaded).json()).toHaveLength(28)
+  await expect(counted(page)).toHaveText('28 projects')
+  await page.screenshot({ path: info.outputPath('upgraded.png') })
+  await updateProjects(page).click()
+  await expect(page.getByText('Refreshed 28 projects.')).toBeVisible()
+  await page.reload()
+  await expect(counted(page)).toHaveText('28 projects')
+  await view(page, 'All hostnames').click()
+  await expect(counted(page)).toHaveText('91 hostnames')
+  await expect(
+    page.getByRole('link', { name: 'www.deadwaxclub.app', exact: true })
+  ).toBeVisible()
+})
+
+test('updating restores missing imports and keeps edited and manually added projects', async ({
   page
 }, info) => {
   await importStarter(page)
@@ -58,13 +121,28 @@ test('starter import fills an empty inventory and importing again keeps your edi
     .fill('Balm, renamed by me')
   await editor.getByRole('button', { name: 'Save project' }).click()
   await expect(editor).not.toBeVisible()
-  // The import button stays available once the directory has projects.
-  await page.getByRole('button', { name: 'Import starter inventory' }).click()
+  await page.getByRole('button', { name: 'Edit Moss', exact: true }).click()
+  await editor
+    .getByRole('button', { name: 'Delete project', exact: true })
+    .click()
+  await expect(editor.getByText(/Update projects will restore/)).toBeVisible()
+  await editor.getByRole('button', { name: 'Confirm deletion' }).click()
+  await expect(counted(page)).toHaveText('27 projects')
+  // An entry added in another tab should appear when this tab updates.
+  await createProject(page, { name: 'My own project' })
+  await updateProjects(page).click()
   await expect(
-    page.getByText('0 projects added, 27 projects refreshed')
+    page.getByText('Added 1 project and refreshed 26.')
+  ).toBeVisible()
+  await expect(counted(page)).toHaveText('29 projects')
+  await expect(
+    page.getByRole('heading', { name: 'My own project' })
+  ).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Moss', exact: true })
   ).toBeVisible()
   await page.reload()
-  await expect(counted(page)).toHaveText('28 projects')
+  await expect(counted(page)).toHaveText('29 projects')
   await view(page, 'All hostnames').click()
   await expect(counted(page)).toHaveText('91 hostnames')
   await view(page, 'Projects').click()
@@ -136,7 +214,7 @@ test('search finds projects by name and hostname, and filters narrow the hostnam
   await page.screenshot({ path: info.outputPath('directory.png') })
 })
 
-test('needs attention lists only projects missing a repository or tunnel link', async ({
+test('the missing links view lists only projects missing a repository or tunnel link', async ({
   page
 }) => {
   await page.goto('/')
@@ -155,8 +233,8 @@ test('needs attention lists only projects missing a repository or tunnel link', 
   })
   await page.reload()
   await expect(counted(page)).toHaveText('3 projects')
-  await view(page, 'Needs attention').click()
-  await expect(view(page, 'Needs attention')).toHaveAttribute(
+  await view(page, 'Missing links').click()
+  await expect(view(page, 'Missing links')).toHaveAttribute(
     'aria-pressed',
     'true'
   )
@@ -170,13 +248,13 @@ test('needs attention lists only projects missing a repository or tunnel link', 
     page
       .getByRole('article')
       .filter({ hasText: 'Missing tunnel' })
-      .getByText('Direct tunnel link needed')
+      .getByText('No Cloudflare tunnel link')
   ).toBeVisible()
   await expect(
     page
       .getByRole('article')
       .filter({ hasText: 'Missing repository' })
-      .getByText('Repository not recorded')
+      .getByText('No GitHub repository link')
   ).toBeVisible()
 
   // Filling in the tunnel link takes the project off the list.
@@ -191,6 +269,22 @@ test('needs attention lists only projects missing a repository or tunnel link', 
   await expect(editor).not.toBeVisible()
   await expect(counted(page)).toHaveText('1 project')
   await expect(headings).toHaveText(['Missing repository'])
+  await page.getByRole('button', { name: 'Edit Missing repository' }).click()
+  await editor
+    .getByLabel('GitHub repository URL')
+    .fill('https://github.com/example/repo')
+  await editor.getByRole('button', { name: 'Save project' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'All projects have both links' })
+  ).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Reset filters' })).toHaveCount(
+    0
+  )
+  await view(page, 'All hostnames').click()
+  await expect(
+    page.getByRole('heading', { name: 'No hostnames yet' })
+  ).toBeVisible()
+  await expect(page.getByRole('table')).toHaveCount(0)
   await view(page, 'Projects').click()
   await expect(counted(page)).toHaveText('3 projects')
 })
@@ -206,7 +300,7 @@ test('download exports every saved project as JSON, whatever the filters', async
     path: test.info().outputPath('filtered-download.png')
   })
   const event = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Download inventory' }).click()
+  await page.getByRole('button', { name: 'Download JSON' }).click()
   const exported = await downloaded(await event)
   const saved = await withDatabase((sql) =>
     ownerProjects(sql, accounts.owner.email)
@@ -253,7 +347,7 @@ test.describe('when the database is briefly unavailable', () => {
     await takeOffline()
     await editor.getByRole('button', { name: 'Save project' }).click()
     await expect(editor.getByRole('alert')).toHaveText(
-      'Unable to save the inventory. Please try again.'
+      'Couldn’t save this project. Try again.'
     )
     await expect(
       editor.getByLabel('Project name', { exact: true })
@@ -271,18 +365,19 @@ test.describe('when the database is briefly unavailable', () => {
       })
     ).toBeVisible()
 
-    // Loading fails: the inventory says so, and Reload inventory recovers.
+    // Retrying an initial read must not import anything.
     await takeOffline()
     await page.reload()
     await expect(page.getByRole('alert')).toHaveText(
-      'Unable to load your projects. Please try again.'
+      'Couldn’t load your projects. Try again.'
     )
     await expect(
       page.getByRole('button', { name: 'Add project', exact: true })
     ).toBeDisabled()
     await page.screenshot({ path: info.outputPath('load-failed.png') })
     await restore()
-    await page.getByRole('button', { name: 'Reload inventory' }).click()
+    await expect(updateProjects(page)).toHaveCount(0)
+    await page.getByRole('button', { name: 'Try again' }).click()
     await expect(counted(page)).toHaveText('1 project')
     await expect(page.getByRole('alert')).toHaveCount(0)
     await expect(
@@ -291,5 +386,17 @@ test.describe('when the database is briefly unavailable', () => {
         exact: true
       })
     ).toBeVisible()
+
+    // A failed update leaves saved projects visible. Retry with the same button.
+    await takeOffline()
+    await updateProjects(page).click()
+    await expect(page.getByRole('alert')).toHaveText(
+      'Couldn’t update projects. Try again.'
+    )
+    await expect(counted(page)).toHaveText('1 project')
+    await restore()
+    await updateProjects(page).click()
+    await expect(counted(page)).toHaveText('29 projects')
+    await expect(page.getByRole('alert')).toHaveCount(0)
   })
 })

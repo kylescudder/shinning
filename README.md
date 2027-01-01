@@ -88,24 +88,22 @@ the GitHub settings it needs are in [deploy/README.md](deploy/README.md).
 `GET /healthz` returns `{"ok":true,"revision":"…"}` when Postgres is reachable
 and 503 otherwise; the image's HEALTHCHECK uses it.
 
-## Managing your inventory
+## Managing projects
 
-Use **Add project** and **Edit** to manage details, domains, repository and
-Cloudflare tunnel URLs, notes and additional labelled links (logs, hosting,
-DNS, deployments). Deletion requires confirmation. Search matches projects and
-hostnames. The hostname view lists project and purpose; Needs attention lists
-missing repository or tunnel links. **Download inventory** exports current
-saved records, regardless of active filters.
+Use **Add project** or **Edit** to save hostnames, links and notes. **Missing
+links** lists projects without a GitHub repository link or a Cloudflare tunnel
+link. **Download JSON** exports all saved projects, even when filters are active.
 
-**Import starter inventory** loads 28 projects and 91 hostnames from
-`src/data/projects.json`. The list was taken on 28 December 2026 from Herman's
-Caddy routes, the `herman` and `forge-udms` Cloudflare tunnels and Cloudflare
-DNS. It includes the Forge media stack and the subdomains hosted elsewhere,
-each with its real host. The button is on the empty directory and next to
-**Reload inventory**. Importing again adds missing starter projects and
-refreshes starter projects that were never edited (still version 1). Edited
-projects are left alone. This is a snapshot, not a live sync: refresh the file
-when routes change. Ongoing changes are saved in Postgres through the UI.
+**Update projects** adds anything missing from Shinning’s saved list, including
+previously deleted imports. It refreshes imported projects you haven’t edited,
+then reloads all your saved projects. Your edits and manually added projects
+stay intact. In an empty directory the same button reads **Import 28 projects**.
+If loading fails, **Try again** only retries the read.
+
+The list in `src/data/projects.json` contains 28 projects and 91 hostnames
+as of 28 December 2026. It covers Herman’s Caddy routes, the `herman` and
+`forge-udms` Cloudflare tunnels, and DNS records for other hosts. Importing
+uses this file. Changes in Cloudflare won’t appear automatically.
 
 ## Runtime configuration
 

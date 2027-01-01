@@ -53,7 +53,7 @@ GitHub never holds database, Better Auth or Brevo credentials.
   and `/healthz` on loopback.
 - Route the app hostname through Caddy to `shinning-web:4321`. Keep the port
   private so `cf-connecting-ip` is trusted only from Cloudflare.
-- After the first deploy, sign in, click **Import starter inventory** once and
+- After the first deploy, sign in, click **Import 28 projects** and
   fill in account-specific tunnel links.
 
 Migrations are additive and must stay compatible with the previous image.
