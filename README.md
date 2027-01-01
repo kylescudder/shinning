@@ -83,8 +83,9 @@ multi-platform image published to `ghcr.io/kylescudder/shinning` with an atteste
 digest and the commit baked in as its revision. Herman's deploy-core pulls that
 digest, backs up, migrates and swaps the container; no source is built on Herman.
 
-The deploy step stays off until `DEPLOY_ENABLED` is `true`. Host adoption and
-the GitHub settings it needs are in [deploy/README.md](deploy/README.md).
+Automatic deploys are on, so merging to `main` updates the live site. To pause
+them, set the repository variable `DEPLOY_ENABLED` to `false`. Host adoption and
+the GitHub settings are in [deploy/README.md](deploy/README.md).
 `GET /healthz` returns `{"ok":true,"revision":"…"}` when Postgres is reachable
 and 503 otherwise; the image's HEALTHCHECK uses it.
 
