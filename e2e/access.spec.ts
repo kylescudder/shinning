@@ -143,7 +143,7 @@ test('another account cannot see, change or delete your projects', async ({
     await signIn(intruder, accounts.other)
     await expect(intruder.getByRole('status').first()).toHaveText('0 projects')
     await expect(
-      intruder.getByRole('heading', { name: 'Give your sites a home.' })
+      intruder.getByRole('heading', { name: 'No projects yet' })
     ).toBeVisible()
     await expect(intruder.getByText('owner-only.example.test')).toHaveCount(0)
     expect(await (await intruder.request.get('/api/projects')).json()).toEqual(

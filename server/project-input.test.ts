@@ -28,7 +28,7 @@ test('valid input is trimmed, hostnames are lowercased and empty links become nu
 })
 
 test('a name is required and categories are limited', () => {
-  expect(issue({ ...valid, name: '   ' })).toBe('Name is required.')
+  expect(issue({ ...valid, name: '   ' })).toBe('Enter a project name.')
   expect(issue({ ...valid, name: 'x'.repeat(121) })).toBeDefined()
   expect(issue({ ...valid, category: 'database' })).toBeDefined()
 })
@@ -55,7 +55,7 @@ test('links must be plain http or https URLs without credentials', () => {
   )
   // A labelled link needs a URL; a URL needs a label.
   expect(issue({ ...valid, resources: [{ label: 'Logs', url: '' }] })).toBe(
-    'URL is required.'
+    'Enter a URL for this link.'
   )
   expect(
     issue({
@@ -81,7 +81,9 @@ test('hostnames are bare, well-formed and unique within a project', () => {
     expect(
       issue({ ...valid, domains: [{ hostname, purpose: 'Website' }] }),
       hostname
-    ).toBe('Enter a hostname such as app.example.com, without https or a path.')
+    ).toBe(
+      'Enter a hostname such as app.example.com. Leave out https:// and anything after the hostname.'
+    )
   expect(
     issue({
       ...valid,
@@ -104,7 +106,7 @@ test('hostnames are bare, well-formed and unique within a project', () => {
         { hostname: 'app.example.test', purpose: 'Admin' }
       ]
     })
-  ).toBe('Each hostname must be unique within a project.')
+  ).toBe('Remove the duplicate hostname from this project.')
   expect(
     issue({
       ...valid,

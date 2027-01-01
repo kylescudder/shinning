@@ -29,14 +29,33 @@ const blank: ProjectInput = {
 const views = {
   projects: [
     'Projects',
-    'Everything you run, and the links that hold it together.'
+    'Hostnames, repositories and Cloudflare tunnels for each project.'
   ],
-  domains: ['All hostnames', 'Every hostname, with its project and purpose.'],
+  domains: [
+    'All hostnames',
+    'Look up a hostname to see which project uses it.'
+  ],
   attention: [
-    'Needs attention',
-    'Fill in missing repository and direct tunnel links.'
+    'Missing links',
+    'Projects without a GitHub repository link or a Cloudflare tunnel link.'
   ]
 } as const
+
+// Keep the project records on the server. The import tests check these
+// figures against the projects and hostnames returned by the API.
+const importCount = 28
+const listSummary = `${importCount} projects and 92 hostnames`
+const listDate = '28 December 2026'
+
+function updateResult(added: number, refreshed: number) {
+  const projects = (n: number) => `${n} ${n === 1 ? 'project' : 'projects'}`
+  if (added && refreshed)
+    return `Added ${projects(added)} and refreshed ${refreshed}.`
+  if (added) return `Added ${projects(added)}.`
+  if (refreshed) return `Refreshed ${projects(refreshed)}.`
+  return 'Your projects are up to date. Your edits are unchanged.'
+}
+
 type View = keyof typeof views
 function external(url: string, label: string, detail?: string) {
   return (
@@ -63,7 +82,8 @@ export function Directory() {
     if (query.error instanceof ApiError && query.error.status === 401)
       void navigate({ href: '/auth/sign-in', replace: true })
   }, [query.error, navigate])
-  const starter = useMutation({
+  const update = useMutation({
+    onMutate: () => setNotice(''),
     mutationFn: () =>
       api<{ added: number; refreshed: number }>(
         '/api/projects/import',
@@ -72,15 +92,25 @@ export function Directory() {
       ),
     onSuccess: async ({ added, refreshed }) => {
       await client.invalidateQueries({ queryKey: ['projects'] })
-      const plural = (n: number) => `${n} ${n === 1 ? 'project' : 'projects'}`
-      setNotice(
-        added || refreshed
-          ? `Starter inventory imported: ${plural(added)} added, ${plural(refreshed)} refreshed.`
-          : 'Starter inventory is already up to date. Edited projects were left alone.'
-      )
+      setNotice(updateResult(added, refreshed))
     }
   })
   const projects = query.data ?? []
+  const empty = projects.length === 0
+  const updateButton = (
+    <button
+      className={empty ? 'quiet-button' : 'text-button'}
+      disabled={update.isPending}
+      onClick={() => update.mutate()}
+      title={`Add missing projects from the ${listDate} list, including deleted imports, and refresh projects you haven’t edited.`}
+    >
+      {update.isPending
+        ? 'Updating…'
+        : empty
+          ? `Import ${importCount} projects`
+          : 'Update projects'}
+    </button>
+  )
   const attention = projects.filter((p) => !p.repository || !p.tunnelUrl)
   const matching = projects.filter(
     (p) =>
@@ -137,7 +167,7 @@ export function Directory() {
           <img className='brand-icon' src='/favicon.svg' alt='' />
           Shinning
         </a>
-        <p className='sidebar-caption'>Keeping your patch of the web tidy</p>
+
         <nav aria-label='Directory views'>
           {(Object.keys(views) as View[]).map((v) => (
             <button
@@ -161,32 +191,25 @@ export function Directory() {
           ))}
         </nav>
         <div className='shortcuts'>
-          <h2>Quick access</h2>
+          <h2>Shortcuts</h2>
           {external('https://dash.cloudflare.com/', 'Cloudflare dashboard')}
           {external('https://github.com/kylescudder', 'GitHub repositories')}
           {external(
             'https://github.com/kylescudder/deploy-core',
-            'Deployment infrastructure'
+            'Deployment repository'
           )}
-        </div>
-        <div className='sidebar-bottom'>
-          <span className='small-mark'>S</span>
-          <div>
-            <strong>Your inventory</strong>
-            <span>Saved to your account</span>
-          </div>
         </div>
       </aside>
       <main className='directory-main'>
         <header className='topbar'>
-          <span>Personal directory</span>
+          <span>Project directory</span>
           <div className='header-actions'>
             <button
               className='quiet-button'
               onClick={() => void exportInventory()}
               disabled={!query.data}
             >
-              Download inventory
+              Download JSON
             </button>
             <Suspense fallback={<a href='/profile'>Profile</a>}>
               <UserMenu />
@@ -212,7 +235,11 @@ export function Directory() {
             <input
               ref={searchRef}
               type='search'
-              placeholder='Find a project, domain or repository…'
+              placeholder={
+                view === 'domains'
+                  ? 'Search by hostname, project or purpose'
+                  : 'Search projects, hostnames or repos'
+              }
               aria-label='Search directory'
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -236,29 +263,25 @@ export function Directory() {
         <div className='results-summary'>
           <p role='status' aria-live='polite'>
             {query.isPending
-              ? 'Loading inventory…'
+              ? 'Loading projects…'
               : `${count} ${view === 'domains' ? (count === 1 ? 'hostname' : 'hostnames') : count === 1 ? 'project' : 'projects'}`}
           </p>
-          <span className='results-actions'>
-            {projects.length > 0 && (
-              <button
-                className='text-button'
-                disabled={starter.isPending}
-                onClick={() => starter.mutate()}
-              >
-                {starter.isPending ? 'Importing…' : 'Import starter inventory'}
-              </button>
-            )}
+          {query.error ? (
             <button
               className='text-button'
+              disabled={query.isFetching}
               onClick={() => void query.refetch()}
             >
-              Reload inventory
+              {query.isFetching ? 'Loading…' : 'Try again'}
             </button>
-          </span>
+          ) : (
+            !empty && updateButton
+          )}
         </div>
-        {projects.length > 0 && starter.error && (
-          <p role='alert'>{starter.error.message}</p>
+        {update.error && !query.error && (
+          <p role='alert' className='error-panel'>
+            {update.error.message}
+          </p>
         )}
         {query.error && (
           <div className='error-panel' role='alert'>
@@ -269,26 +292,19 @@ export function Directory() {
               )}
           </div>
         )}
-        {notice && (
+        {notice && !query.error && (
           <p role='status' className='notice'>
             {notice}
           </p>
         )}
-        {!query.isPending && !query.error && projects.length === 0 && (
+        {!query.isPending && !query.error && empty && (
           <section className='empty'>
-            <h2>Give your sites a home.</h2>
+            <h2>No projects yet</h2>
             <p>
-              Add your first project, or start with every project and hostname
-              routed through Herman and Cloudflare.
+              Add your own project or import Shinning’s list of {listSummary}{' '}
+              from {listDate}.
             </p>
-            <button
-              className='quiet-button'
-              disabled={starter.isPending}
-              onClick={() => starter.mutate()}
-            >
-              {starter.isPending ? 'Importing…' : 'Import starter inventory'}
-            </button>
-            {starter.error && <p role='alert'>{starter.error.message}</p>}
+            {updateButton}
           </section>
         )}
         {!query.isPending &&
@@ -296,19 +312,29 @@ export function Directory() {
           projects.length > 0 &&
           count === 0 && (
             <section className='empty'>
-              <h2>No matches</h2>
-              <p>
-                Try another project name or hostname, or reset your filters.
-              </p>
-              <button
-                className='quiet-button'
-                onClick={() => {
-                  setSearch('')
-                  setCategory('all')
-                }}
-              >
-                Reset filters
-              </button>
+              {view === 'attention' && !attention.length ? (
+                <h2>All projects have both links</h2>
+              ) : view === 'domains' &&
+                projects.every((p) => !p.domains.length) ? (
+                <>
+                  <h2>No hostnames yet</h2>
+                  <p>Edit a project to add its first hostname.</p>
+                </>
+              ) : (
+                <>
+                  <h2>No matches</h2>
+                  <p>Try a different search or category.</p>
+                  <button
+                    className='quiet-button'
+                    onClick={() => {
+                      setSearch('')
+                      setCategory('all')
+                    }}
+                  >
+                    Reset filters
+                  </button>
+                </>
+              )}
             </section>
           )}
         {view !== 'domains' ? (
@@ -347,11 +373,11 @@ export function Directory() {
                         </div>
                       ))
                     ) : (
-                      <p className='missing'>No hostnames recorded</p>
+                      <p className='missing'>No hostnames yet</p>
                     )}
                   </div>
                   <div className='resources'>
-                    <h3>Manage project</h3>
+                    <h3>Project links</h3>
                     {p.repository ? (
                       external(
                         p.repository,
@@ -359,7 +385,7 @@ export function Directory() {
                         p.repository.replace('https://github.com/', '')
                       )
                     ) : (
-                      <p className='missing'>Repository not recorded</p>
+                      <p className='missing'>No GitHub repository link</p>
                     )}
                     {p.tunnelUrl ? (
                       external(p.tunnelUrl, 'Cloudflare tunnel')
@@ -367,17 +393,22 @@ export function Directory() {
                       <>
                         {external(
                           'https://dash.cloudflare.com/',
-                          'Open Cloudflare',
-                          'Find the project’s tunnel'
+                          'Cloudflare dashboard'
                         )}
-                        <p className='missing'>Direct tunnel link needed</p>
+                        <p className='missing'>No Cloudflare tunnel link</p>
                       </>
                     )}
                     {p.resources.map((r, i) => (
                       <div key={i}>{external(r.url, r.label)}</div>
                     ))}
                     <span className='hosting'>
-                      Hosted on <strong>{p.hosting || 'Not recorded'}</strong>
+                      {p.hosting ? (
+                        <>
+                          Hosted on <strong>{p.hosting}</strong>
+                        </>
+                      ) : (
+                        'No host specified'
+                      )}
                     </span>
                   </div>
                 </div>
@@ -391,31 +422,33 @@ export function Directory() {
             ))}
           </section>
         ) : (
-          <section aria-label='Hostnames'>
-            <div className='table-wrap'>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Hostname</th>
-                    <th>Project</th>
-                    <th>Purpose</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {hostnames.map((d) => (
-                    <tr key={d.project + d.hostname}>
-                      <td>{external(`https://${d.hostname}`, d.hostname)}</td>
-                      <td>{d.project}</td>
-                      <td>{d.purpose}</td>
+          hostnames.length > 0 && (
+            <section aria-label='Hostnames'>
+              <div className='table-wrap'>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Hostname</th>
+                      <th>Project</th>
+                      <th>Purpose</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
+                  </thead>
+                  <tbody>
+                    {hostnames.map((d) => (
+                      <tr key={d.project + d.hostname}>
+                        <td>{external(`https://${d.hostname}`, d.hostname)}</td>
+                        <td>{d.project}</td>
+                        <td>{d.purpose}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )
         )}
         <footer>
-          Links are recorded inventory. Availability is not monitored.
+          Shinning saves your links but doesn’t check whether sites are online.
         </footer>
       </main>
       {editing && (
@@ -589,14 +622,14 @@ function ProjectEditor({
             <input
               type='url'
               value={draft.tunnelUrl ?? ''}
-              placeholder='Paste the direct link from Cloudflare'
+              placeholder='Paste the link to this tunnel in Cloudflare'
               onChange={(e) => field('tunnelUrl', e.target.value)}
             />
           </label>
           <fieldset>
             <legend>Hostnames</legend>
             <p className='field-hint'>
-              Enter hostnames without https or a path.
+              Use just the hostname, like app.example.com.
             </p>
             {draft.domains.map((d, i) => (
               <div className='repeat-row' key={i}>
@@ -619,7 +652,7 @@ function ProjectEditor({
                   Purpose {i + 1}
                   <input
                     value={d.purpose}
-                    placeholder='Website, authentication…'
+                    placeholder='Website or sign-in'
                     onChange={(e) =>
                       field(
                         'domains',
@@ -659,14 +692,14 @@ function ProjectEditor({
             </button>
           </fieldset>
           <fieldset>
-            <legend>Helpful links</legend>
+            <legend>Other links</legend>
             {draft.resources.map((r, i) => (
               <div className='repeat-row' key={i}>
                 <label>
                   Link label {i + 1}
                   <input
                     value={r.label}
-                    placeholder='Logs, hosting, DNS…'
+                    placeholder='Server logs'
                     onChange={(e) =>
                       field(
                         'resources',
@@ -714,7 +747,7 @@ function ProjectEditor({
                 field('resources', [...draft.resources, { label: '', url: '' }])
               }
             >
-              Add helpful link
+              Add link
             </button>
           </fieldset>
           <label>
@@ -758,8 +791,11 @@ function ProjectEditor({
         {deleting && (
           <div className='delete-confirm'>
             <p>
-              Delete {project?.name} and all its recorded hostnames? This cannot
-              be undone.
+              Remove {project?.name} and its links from Shinning? This won’t
+              affect the live site or its DNS settings.{' '}
+              {project?.id.includes('-starter-')
+                ? 'Update projects will restore the original entry without your edits.'
+                : 'You can’t undo this.'}
             </p>
             <button
               type='button'

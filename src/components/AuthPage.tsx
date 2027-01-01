@@ -13,16 +13,17 @@ export function AuthPage() {
           <img className='brand-icon' src='/favicon.svg' alt='' />
           Shinning
         </Link>
-        <p>Your projects. One place.</p>
       </header>
       <main className='auth-card'>
         <BetterAuthUIProvider>
           <Auth path={path} />
         </BetterAuthUIProvider>
-        <p className='auth-note'>
-          Private access only. First time here? Use an email code or magic link
-          with an approved address.
-        </p>
+        {path === 'sign-in' && (
+          <p className='auth-note'>
+            Signing in for the first time? Use an email code or magic link with
+            an approved email address.
+          </p>
+        )}
       </main>
     </div>
   )
