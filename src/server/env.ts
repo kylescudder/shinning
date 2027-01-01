@@ -41,6 +41,36 @@ const brevoApiUrl = z
   })
   .transform((v) => v.replace(/\/+$/, ''))
   .default('https://api.brevo.com/v3')
+// Dashboard links for the tunnels each host uses, as `Host=URL` pairs separated
+// by commas. They contain the Cloudflare account ID, so they stay out of this
+// public repository.
+const tunnelUrls = z
+  .string()
+  .default('')
+  .transform((s) =>
+    s
+      .split(',')
+      .map((pair) => pair.trim())
+      .filter(Boolean)
+      .map((pair) => {
+        const at = pair.indexOf('=')
+        return [
+          pair.slice(0, Math.max(at, 0)).trim().toLowerCase(),
+          pair.slice(at + 1).trim()
+        ] as const
+      })
+  )
+  .refine((pairs) =>
+    pairs.every(
+      ([host, url]) =>
+        host &&
+        URL.canParse(url) &&
+        new URL(url).origin === 'https://dash.cloudflare.com' &&
+        !new URL(url).username &&
+        !new URL(url).password
+    )
+  )
+  .transform((pairs) => new Map<string, string>(pairs))
 function parse<T>(
   schema: z.ZodType<T>,
   env: Record<string, string | undefined>
@@ -65,6 +95,7 @@ export function readEnv(env = process.env) {
       BETTER_AUTH_URL: origin,
       BETTER_AUTH_SECRET: z.string().min(32),
       SHINNING_GITHUB_TOKEN: z.string().trim().optional(),
+      CLOUDFLARE_TUNNEL_URLS: tunnelUrls,
       BREVO_API_KEY: z.string().min(1),
       BREVO_API_URL: brevoApiUrl,
       AUTH_EMAIL_FROM: z.email(),

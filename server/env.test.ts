@@ -108,3 +108,26 @@ test('a value that is not a URL at all is reported by its setting name', () => {
       `Invalid environment variables: ${name}`
     )
 })
+
+test('tunnel links are optional, keyed by host, and must be Cloudflare dashboard URLs', () => {
+  const read = (CLOUDFLARE_TUNNEL_URLS?: string) =>
+    readEnv({ ...base, CLOUDFLARE_TUNNEL_URLS }).CLOUDFLARE_TUNNEL_URLS
+  const url = 'https://dash.cloudflare.com/account/tunnels/one'
+  expect(read().size).toBe(0)
+  expect(read('').size).toBe(0)
+  expect([...read(` Herman=${url} , Forge=${url}?tab=a=b,`)]).toEqual([
+    ['herman', url],
+    ['forge', `${url}?tab=a=b`]
+  ])
+  for (const value of [
+    url,
+    `=${url}`,
+    'Herman=',
+    'Herman=javascript:alert(1)',
+    'Herman=https://dash.cloudflare.com.example.test/x',
+    'Herman=https://user:pass@dash.cloudflare.com/x'
+  ])
+    expect(error({ ...base, CLOUDFLARE_TUNNEL_URLS: value }), value).toBe(
+      'Invalid environment variables: CLOUDFLARE_TUNNEL_URLS'
+    )
+})

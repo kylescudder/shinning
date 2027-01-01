@@ -221,6 +221,9 @@ try {
           E2E_ACCOUNTS: JSON.stringify(accounts),
           E2E_GITHUB_PORT: String(github.port),
           SHINNING_GITHUB_TOKEN: '',
+          // Forge only, so Herman projects still cover the missing link.
+          CLOUDFLARE_TUNNEL_URLS:
+            'Forge=https://dash.cloudflare.com/example/tunnels/forge',
           E2E_BREVO_PORT: String(brevo.port),
           // Production server settings for the throwaway environment. Email
           // goes only to the local stand-in for Brevo.

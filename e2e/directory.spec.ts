@@ -295,6 +295,61 @@ test('the missing links view lists only projects missing a repository or tunnel 
   await expect(counted(page)).toHaveText('3 projects')
 })
 
+test('projects link to their host’s tunnel, and sites hosted elsewhere are not missing one', async ({
+  page
+}, info) => {
+  await importStarter(page)
+  const card = (name: string) =>
+    page
+      .getByRole('article')
+      .filter({ has: page.getByRole('heading', { name, exact: true }) })
+  const tunnel = (name: string) =>
+    card(name).getByRole('link', { name: 'Cloudflare tunnel' })
+  const missing = (name: string) =>
+    card(name).getByText('No Cloudflare tunnel link')
+  const hostLink = 'https://dash.cloudflare.com/example/tunnels/forge'
+
+  await expect(tunnel('Listarr')).toHaveAttribute('href', hostLink)
+  await expect(missing('Listarr')).toHaveCount(0)
+  await expect(
+    card('Listarr').getByRole('link', { name: /Cloudflare DNS/ })
+  ).toBeVisible()
+  await card('Listarr').screenshot({ path: info.outputPath('tunnel.png') })
+  await expect(tunnel('Hosted elsewhere')).toHaveCount(0)
+  await expect(missing('Hosted elsewhere')).toHaveCount(0)
+  // The test server has no link for Herman.
+  await expect(missing('Balm')).toBeVisible()
+
+  // Editing the project doesn't save the host's link onto it.
+  await page.getByRole('button', { name: 'Edit Listarr', exact: true }).click()
+  const editor = page.getByRole('dialog')
+  const field = editor.getByLabel('Cloudflare tunnel URL')
+  await expect(field).toHaveValue('')
+  await expect(field).toHaveAttribute(
+    'placeholder',
+    'Leave blank to use the Forge tunnel'
+  )
+  await editor.getByRole('button', { name: 'Save project' }).click()
+  await expect(editor).not.toBeVisible()
+  await withDatabase(async (sql) => {
+    expect(
+      await sql`SELECT tunnel_url FROM project WHERE name = 'Listarr'`
+    ).toEqual([{ tunnel_url: null }])
+  })
+  await expect(tunnel('Listarr')).toHaveAttribute('href', hostLink)
+
+  // A link saved on the project replaces the host's.
+  await page.getByRole('button', { name: 'Edit Listarr', exact: true }).click()
+  const own = 'https://dash.cloudflare.com/example/tunnels/own'
+  await field.fill(own)
+  await editor.getByRole('button', { name: 'Save project' }).click()
+  await expect(tunnel('Listarr')).toHaveAttribute('href', own)
+
+  await view(page, 'Missing links').click()
+  await expect(card('Balm')).toBeVisible()
+  await expect(card('Listarr')).toHaveCount(0)
+})
+
 test('download exports every saved project as JSON, whatever the filters', async ({
   page
 }) => {

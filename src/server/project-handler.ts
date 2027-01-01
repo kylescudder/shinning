@@ -15,6 +15,8 @@ import starter from '../data/projects.json'
 type Identity = { id: string; email: string; emailVerified: boolean }
 type Settings = {
   github?: GitHubOptions
+  /** Cloudflare tunnel links by lowercase host name. */
+  tunnelUrls?: ReadonlyMap<string, string>
   origin: string
   allowedEmails: readonly string[]
   getSession: (headers: Headers) => Promise<{ user: Identity } | null>
@@ -98,6 +100,8 @@ export function createProjectHandler(database: typeof db, settings: Settings) {
         return json(
           rows.map(({ ownerId: _owner, ...p }) => ({
             ...p,
+            hostTunnelUrl:
+              settings.tunnelUrls?.get(p.hosting.toLowerCase()) ?? null,
             domains: domainRows
               .filter((d) => d.projectId === p.id)
               .map(({ hostname, purpose }) => ({ hostname, purpose }))
